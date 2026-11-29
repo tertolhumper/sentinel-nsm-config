@@ -1,5 +1,5 @@
 nfs:
-  server: 192.168.100.16
+  server: 10.0.10.16
   path: /srv/nfs/k8s
 
 storageClass:
