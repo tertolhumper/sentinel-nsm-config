@@ -13,4 +13,8 @@ data:
         service: http://nginx.lemp.svc.cluster.local:80
       - hostname: www.sentinel-nsm.com
         service: http://nginx.lemp.svc.cluster.local:80
+      - hostname: argocd.sentinel-nsm.com
+        service: http://argocd-server.argocd.svc.cluster.local:80
+      - hostname: jenkins.sentinel-nsm.com
+        service: http://jenkins.jenkins.svc.cluster.local:8080
       - service: http_status:404
