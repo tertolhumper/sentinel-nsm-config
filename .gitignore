@@ -3,6 +3,9 @@
 charts/
 .helm/
 tmpcharts/
+apps/lemp/index-v2.php
+apps/lemp/php-app-old.yaml
+
 
 # Kustomize built output
 kustomize/
@@ -34,3 +37,5 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+
