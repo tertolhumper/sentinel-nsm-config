@@ -124,7 +124,7 @@ data:
     LANDING */\n#landing{background:var(--white)}\n.hero{padding:120px 48px 80px;display:grid;grid-template-columns:1fr
     1fr;gap:80px;max-width:1200px;margin:0 auto;align-items:center;position:relative;z-index:1}\n.hero-bg{position:fixed;top:0;left:0;right:0;height:100vh;z-index:0;background:url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1800&q=80')
     center/cover no-repeat;pointer-events:none}\n.hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(27,58,92,0.72)
-    0%,rgba(17,24,39,0.60) 100%)}\n#landing .stats-strip,.section-alt,.section,footer{position:relative;z-index:1;background:var(--white)}\n.hw-chassis{width:100%;border:1px
+    0%,rgba(17,24,39,0.60) 100%)}\n#landing .stats-strip,.section-alt,.section,.notify-band,footer{position:relative;z-index:1;background:var(--white)}\n.hw-chassis{width:100%;border:1px
     solid var(--grey-100);margin-bottom:20px;overflow:hidden;background:var(--grey-50)}\n.hw-chassis
     img{width:100%;display:block;object-fit:contain;max-height:180px;padding:16px;mix-blend-mode:multiply}\n.hero-eyebrow{font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;border-left:3px
     solid rgba(255,255,255,0.5);padding-left:10px}\n.hero h1{font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:#FFFFFF;margin-bottom:20px;font-family:Georgia,'Times
