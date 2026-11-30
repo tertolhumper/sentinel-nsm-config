@@ -22,7 +22,7 @@ data:
     \   exit;\n}\n\n// Handle logout\nif (isset($_GET['logout'])) {\n    session_destroy();\n
     \   header('Location: /');\n    exit;\n}\n\n$is_auth     = $_SESSION['authenticated']
     ?? false;\n$login_error = $_SESSION['login_error'] ?? false;\nunset($_SESSION['login_error']);\n\n$host
-    = 'mariadb';\n$db   = 'calmapps';\n$user = 'calmapps';\n$pass = getenv('MARIADB_PASSWORD')
+    = 'mariadb';\n$db   = 'sentinel_nsm';\n$user = 'sentinel';\n$pass = getenv('MARIADB_PASSWORD')
     ?: '';\n\n$pdo = null;\ntry {\n    $pdo = new PDO(\"mysql:host=$host;dbname=$db;charset=utf8mb4\",
     $user, $pass, [\n        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,\n
     \       PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n        PDO::ATTR_TIMEOUT
