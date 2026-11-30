@@ -554,52 +554,57 @@ data:
       <div class="section-alt">
         <div class="section" id="about">
           <div class="section-header">
-            <h2>Three proven engines, one correlation layer.</h2>
-            <p>Sentinel NSM integrates open-source security tools that Fortune 500 companies rely on, packaged into an appliance a Philippine SME can rack and forget.</p>
-          </div>
-          <div class="engines-grid">
-            <div class="engine-card">
-              <div class="engine-tag">Network metadata</div>
-              <div class="engine-name">Zeek</div>
-              <div class="engine-desc">Full protocol analysis — DNS queries, HTTP transactions, SSL certificate inspection, file hashes, and complete connection records stored as structured logs.</div>
-            </div>
-            <div class="engine-card">
-              <div class="engine-tag">Signature IDS/IPS</div>
-              <div class="engine-name">Suricata</div>
-              <div class="engine-desc">111,000+ rules from Emerging Threats, Abuse.ch, and custom POS-specific rulesets. Payment processor traffic whitelisted at the pass rule level.</div>
-            </div>
-            <div class="engine-card">
-              <div class="engine-tag">SIEM</div>
-              <div class="engine-name">Wazuh</div>
-              <div class="engine-desc">Log aggregation, event normalization, compliance monitoring, and active response. Correlates host and network events into unified alerts.</div>
-            </div>
-            <div class="engine-card">
-              <div class="engine-tag">AI layer</div>
-              <div class="engine-name">AI Correlation</div>
-              <div class="engine-desc">Local quantized LLM analyzes structured event streams. Identifies coordinated attack patterns that evade individual rule-based engines.</div>
-            </div>
-            <div class="engine-card">
-              <div class="engine-tag">Response</div>
-              <div class="engine-name">Policy Engine</div>
-              <div class="engine-desc">Graduated response: observe → alert → contain → block. AI assigns risk scores; enforcement always requires admin approval.</div>
-            </div>
-            <div class="engine-card">
-              <div class="engine-tag">POS protection</div>
-              <div class="engine-name">POS-Aware Detection</div>
-              <div class="engine-desc">Payment processor endpoints whitelisted at Suricata pass rule level. Legitimate card transactions are never interrupted by detection activity.</div>
-            </div>
+            <h2>How it works.</h2>
+            <p>Your network traffic passes through five stages — from passive capture to actionable response. Everything runs on-site, nothing leaves the building.</p>
           </div>
 
-          <table class="flow-table">
-            <thead><tr><th>Stage</th><th>Component</th><th>Function</th></tr></thead>
-            <tbody>
-              <tr><td>Traffic capture</td><td>SPAN port / TUN → eth0</td><td>Passive mirror — zero network impact, appliance failure does not affect traffic</td></tr>
-              <tr><td>Protocol analysis</td><td>Zeek + Suricata</td><td>Parallel metadata extraction and signature matching across all captured traffic</td></tr>
-              <tr><td>Event aggregation</td><td>Wazuh pipeline</td><td>Log normalization, compliance checks, host + network correlation</td></tr>
-              <tr><td>AI correlation</td><td>Local LLM</td><td>Structured event stream analysis, risk scoring, attack pattern identification</td></tr>
-              <tr><td>Policy decision</td><td>Deterministic engine</td><td>Graduated response — enforcement gated on admin approval</td></tr>
-            </tbody>
-          </table>
+          <!-- ANIMATED PIPELINE -->
+          <div class="pipeline" id="pipeline">
+            <div class="pipe-step" data-step="0">
+              <div class="pipe-num">1</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Network Capture</div>
+                <div class="pipe-desc">A silent copy of all traffic mirrors to Sentinel via your switch SPAN port. Your network is never touched — if the appliance fails, traffic flows on.</div>
+                <div class="pipe-tag">eth0 — passive tap</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" data-step="1">
+              <div class="pipe-num">2</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Detection Engines</div>
+                <div class="pipe-desc">Zeek extracts metadata from every connection. Suricata checks against 111K+ threat signatures. POS payment traffic is whitelisted — never interrupted.</div>
+                <div class="pipe-tag">Zeek + Suricata</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" data-step="2">
+              <div class="pipe-num">3</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Event Aggregation</div>
+                <div class="pipe-desc">Wazuh collects and normalizes all events into a single pipeline — host logs, network alerts, and compliance checks in one place.</div>
+                <div class="pipe-tag">Wazuh SIEM</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" data-step="3">
+              <div class="pipe-num">4</div>
+              <div class="pipe-body">
+                <div class="pipe-name">AI Correlation</div>
+                <div class="pipe-desc">A local LLM scores risk across all event streams. It catches coordinated attacks that slip past individual rules — running entirely on-premises.</div>
+                <div class="pipe-tag">Local LLM — no cloud</div>
+              </div>
+            </div>
+            <div class="pipe-arrow">↓</div>
+            <div class="pipe-step" data-step="4">
+              <div class="pipe-num">5</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Policy Decision</div>
+                <div class="pipe-desc">The policy engine responds: observe, alert, contain, or block. AI scores the risk. You approve enforcement. Nothing is automatic without your say.</div>
+                <div class="pipe-tag">Admin-gated response</div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
