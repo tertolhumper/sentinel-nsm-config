@@ -61,8 +61,8 @@ data:
     unset($_SESSION['login_error']);
 
     $host = 'mariadb';
-    $db   = 'sentinel_nsm';
-    $user = 'sentinel';
+    $db   = 'calmapps';
+    $user = 'calmapps';
     $pass = getenv('MARIADB_PASSWORD') ?: '';
 
     $pdo = null;
@@ -230,336 +230,494 @@ data:
     <html lang="en">
     <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#050E1A">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#FFFFFF">
     <title>Sentinel NSM — Network Security Monitoring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{
-      --navy:#050E1A;--navy-mid:#0A1929;--navy-light:#0F2540;
-      --teal:#00C2CB;--teal-dim:#00878E;--slate:#8A9BB0;--slate-light:#B8C8DC;
-      --white:#FFFFFF;--red:#E53935;--amber:#F59E0B;--green:#10B981;
-      --border:rgba(0,194,203,0.15);--border-subtle:rgba(138,155,176,0.12);
+      --white:#F8F9FA;
+      --grey-50:#F4F5F7;
+      --grey-100:#E8EAED;
+      --grey-200:#CDD0D6;
+      --grey-400:#8F96A3;
+      --grey-600:#4B5563;
+      --charcoal:#111827;
+      --navy:#1B3A5C;
+      --navy-dark:#122844;
+      --red:#C0392B;
+      --red-light:#FDECEA;
+      --green:#1A7A4A;
+      --green-light:#E8F5EE;
+      --amber:#92610A;
+      --amber-light:#FDF6E3;
+      --blue-light:#EBF2FA;
     }
-    html,body{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
-    .view{display:none;min-height:100vh}.view.active{display:block}
-    #login.active{display:flex}#dashboard.active{display:block}
-    .logo-mark{display:inline-flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer}
-    .logo-wordmark{font-size:13px;font-weight:600;letter-spacing:0.08em;color:var(--white);line-height:1.2}
-    .logo-wordmark span{display:block;font-size:9px;font-weight:400;color:var(--slate);letter-spacing:0.12em}
-    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:rgba(5,14,26,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border-subtle)}
-    .nav-right{display:flex;align-items:center;gap:20px}
-    .status-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--slate);letter-spacing:0.06em}
-    .status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
-    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
-    .btn-nav{font-size:12px;font-weight:500;color:var(--teal);background:transparent;border:1px solid var(--teal-dim);padding:8px 18px;cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    .btn-nav:hover,.btn-nav:active{background:rgba(0,194,203,0.08);border-color:var(--teal)}
-    #landing{background:var(--navy)}
-    .hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:110px 40px 80px;position:relative;overflow:hidden}
-    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,194,203,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,194,203,0.04) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 30%,transparent 100%)}
-    .hero-glow{position:absolute;top:20%;right:5%;width:500px;height:500px;background:radial-gradient(ellipse,rgba(0,194,203,0.06) 0%,transparent 70%);pointer-events:none}
-    .hero-content{position:relative;max-width:660px}
-    h1{font-size:clamp(32px,5vw,60px);font-weight:700;line-height:1.08;letter-spacing:-0.02em;margin-bottom:24px;color:var(--white)}
-    h1 .accent{color:var(--teal)}
-    .hero-desc{font-size:16px;color:var(--slate-light);line-height:1.7;max-width:540px;margin-bottom:36px;font-weight:300}
-    .hero-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-    .btn-primary{background:var(--teal);color:var(--navy);font-size:13px;font-weight:600;padding:13px 28px;border:none;cursor:pointer;letter-spacing:0.04em;transition:all 0.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    .btn-primary:hover,.btn-primary:active{background:#00D6E0}
-    .btn-ghost{background:transparent;color:var(--slate-light);font-size:13px;padding:13px 28px;border:1px solid var(--border-subtle);cursor:pointer;transition:all 0.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    .btn-ghost:hover,.btn-ghost:active{border-color:var(--slate);color:var(--white)}
-    .stats-bar{display:flex;gap:40px;margin-top:60px;padding-top:36px;border-top:1px solid var(--border-subtle);flex-wrap:wrap}
-    .stat-value{font-size:26px;font-weight:700;color:var(--white);letter-spacing:-0.02em;line-height:1}
-    .stat-label{font-size:11px;color:var(--slate);margin-top:5px}
-    section{padding:80px 40px;max-width:1080px;margin:0 auto}
-    h2{font-size:clamp(22px,3vw,36px);font-weight:700;letter-spacing:-0.02em;line-height:1.15;margin-bottom:14px}
-    .section-desc{font-size:15px;color:var(--slate-light);max-width:520px;line-height:1.7;margin-bottom:48px;font-weight:300}
-    .stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle)}
-    .stack-item{background:var(--navy-mid);padding:28px 24px;transition:background 0.2s}
-    .stack-item:hover,.stack-item:active{background:var(--navy-light)}
-    .stack-icon{width:32px;height:32px;margin-bottom:16px;color:var(--teal)}
-    .stack-name{font-size:14px;font-weight:600;margin-bottom:8px;color:var(--white)}
-    .stack-desc{font-size:13px;color:var(--slate);line-height:1.6}
-    .threat-flow{background:var(--navy-mid);border:1px solid var(--border-subtle);padding:36px;margin-top:36px}
-    .threat-flow-title{font-size:11px;font-weight:500;color:var(--slate);letter-spacing:0.1em;margin-bottom:28px}
-    .flow-steps{display:flex;align-items:stretch}
-    .flow-step{flex:1;padding:18px 14px;background:var(--navy);border-right:1px solid var(--border-subtle)}
-    .flow-step:last-child{border-right:none}
-    .flow-step-num{font-size:10px;color:var(--teal);font-weight:600;letter-spacing:0.08em;margin-bottom:8px}
-    .flow-step-name{font-size:13px;font-weight:600;color:var(--white);margin-bottom:5px}
-    .flow-step-detail{font-size:11px;color:var(--slate);line-height:1.5}
-    .notify-form{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
-    .notify-input{flex:1;min-width:200px;background:var(--navy-mid);border:1px solid var(--border-subtle);color:var(--white);font-family:inherit;font-size:14px;padding:12px 16px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;border-radius:0}
-    .notify-input:focus{border-color:var(--teal-dim)}
-    .notify-input::placeholder{color:var(--slate)}
-    .notify-msg{font-size:13px;margin-top:10px;display:none}
-    .notify-msg.ok{color:var(--green)}.notify-msg.err{color:var(--red)}
-    footer{border-top:1px solid var(--border-subtle);padding:36px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
-    footer p{font-size:12px;color:var(--slate)}
-    #login{min-height:100vh;background:var(--navy);align-items:center;justify-content:center;padding:20px}
-    .login-panel{width:100%;max-width:400px;padding:44px 36px;background:var(--navy-mid);border:1px solid var(--border-subtle)}
-    .login-logo{margin-bottom:36px}
-    .login-title{font-size:17px;font-weight:600;margin-bottom:5px;letter-spacing:-0.01em}
-    .login-sub{font-size:12px;color:var(--slate);margin-bottom:32px}
-    .form-group{margin-bottom:18px}
-    .form-label{font-size:11px;font-weight:500;color:var(--slate);letter-spacing:0.08em;display:block;margin-bottom:7px}
-    .form-input{width:100%;background:var(--navy);border:1px solid var(--border-subtle);color:var(--white);font-family:inherit;font-size:14px;padding:12px 14px;outline:none;transition:border-color 0.2s;-webkit-appearance:none;border-radius:0}
-    .form-input:focus{border-color:var(--teal-dim)}
-    .form-input::placeholder{color:var(--slate)}
-    .btn-login{width:100%;background:var(--teal);color:var(--navy);font-size:13px;font-weight:600;padding:13px;border:none;cursor:pointer;letter-spacing:0.04em;margin-top:6px;transition:background 0.2s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-appearance:none;border-radius:0}
-    .btn-login:hover,.btn-login:active{background:#00D6E0}
-    .login-error{font-size:12px;color:var(--red);margin-top:10px;display:none}
-    .login-footer{margin-top:28px;padding-top:20px;border-top:1px solid var(--border-subtle);font-size:11px;color:var(--slate);text-align:center}
-    .login-footer a{color:var(--slate);text-decoration:none;cursor:pointer}
-    #dashboard{min-height:100vh;background:var(--navy)}
-    .dash-nav{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 24px;background:var(--navy-mid);border-bottom:1px solid var(--border-subtle)}
-    .dash-nav-right{display:flex;align-items:center;gap:16px}
-    .dash-user{font-size:12px;color:var(--slate)}
-    .btn-logout{font-size:11px;font-weight:500;color:var(--slate);background:transparent;border:1px solid var(--border-subtle);padding:6px 14px;cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;-webkit-tap-highlight-color:transparent}
-    .btn-logout:hover,.btn-logout:active{border-color:var(--red);color:var(--red)}
-    .dash-body{display:grid;grid-template-columns:200px 1fr;min-height:calc(100vh - 57px)}
-    .dash-sidebar{background:var(--navy-mid);border-right:1px solid var(--border-subtle);padding:24px 0}
-    .sidebar-section{padding:0 14px;margin-bottom:28px}
-    .sidebar-label{font-size:9px;font-weight:600;color:var(--slate);letter-spacing:0.14em;padding:0 8px;margin-bottom:8px}
-    .sidebar-item{display:flex;align-items:center;gap:9px;padding:9px 8px;font-size:13px;color:var(--slate-light);cursor:pointer;transition:all 0.15s;border:1px solid transparent;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-    .sidebar-item:hover,.sidebar-item:active{background:rgba(0,194,203,0.06);color:var(--white)}
-    .sidebar-item.active{background:rgba(0,194,203,0.08);color:var(--teal);border-color:rgba(0,194,203,0.15)}
+    html,body{font-family:'Inter',system-ui,sans-serif;background:var(--white);color:var(--charcoal);min-height:100vh;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:hidden}
+    .view{display:none;min-height:100vh}
+    .view.active{display:block}
+    #login.active{display:flex}
+    #dashboard.active{display:block}
+
+    /* ── NAV ── */
+    nav{position:fixed;top:0;left:0;right:0;z-index:200;background:var(--white);border-bottom:1px solid var(--grey-100);display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:60px}
+    .nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none;cursor:pointer}
+    .nav-logo-mark{width:36px;height:36px;background:var(--navy);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .nav-logo-mark svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8}
+    .nav-brand{font-size:14px;font-weight:700;color:var(--charcoal);letter-spacing:0.01em;line-height:1.1}
+    .nav-brand span{display:block;font-size:10px;font-weight:400;color:var(--grey-400);letter-spacing:0.04em}
+    .nav-right{display:flex;align-items:center;gap:8px}
+    .nav-pill{font-size:11px;font-weight:500;color:var(--grey-600);background:var(--grey-50);border:1px solid var(--grey-100);padding:5px 12px;letter-spacing:0.01em}
+    .nav-pill.live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:middle}
+    .btn-nav{font-size:12px;font-weight:600;color:var(--white);background:var(--navy);border:none;padding:8px 20px;cursor:pointer;letter-spacing:0.02em;transition:background 0.15s}
+    .btn-nav:hover{background:var(--navy-dark)}
+
+    /* ── LANDING ── */
+    #landing{background:var(--white)}
+    .hero{padding:120px 48px 80px;display:grid;grid-template-columns:1fr 1fr;gap:80px;max-width:1200px;margin:0 auto;align-items:center;position:relative;z-index:1}
+    .hero-bg{position:fixed;top:0;left:0;right:0;height:100vh;z-index:0;background:url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1800&q=80') center/cover no-repeat;pointer-events:none}
+    .hero-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(27,58,92,0.72) 0%,rgba(17,24,39,0.60) 100%)}
+    #landing .stats-strip,.section-alt,.section,footer{position:relative;z-index:1;background:var(--white)}
+    .hw-chassis{width:100%;border:1px solid var(--grey-100);margin-bottom:20px;overflow:hidden;background:var(--grey-50)}
+    .hw-chassis img{width:100%;display:block;object-fit:contain;max-height:180px;padding:16px;mix-blend-mode:multiply}
+    .hero-eyebrow{font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px;border-left:3px solid rgba(255,255,255,0.5);padding-left:10px}
+    .hero h1{font-size:clamp(32px,4vw,52px);font-weight:700;line-height:1.1;letter-spacing:-0.02em;color:#FFFFFF;margin-bottom:20px;font-family:Georgia,'Times New Roman',serif}
+    .hero-desc{font-size:16px;color:rgba(255,255,255,0.75);line-height:1.75;max-width:480px;margin-bottom:32px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn-primary{font-size:13px;font-weight:600;color:var(--white);background:var(--navy);border:none;padding:12px 28px;cursor:pointer;letter-spacing:0.02em;transition:background 0.15s}
+    .btn-primary:hover{background:var(--navy-dark)}
+    .btn-outline{font-size:13px;font-weight:500;color:var(--navy);background:var(--white);border:1px solid var(--navy);padding:12px 28px;cursor:pointer;letter-spacing:0.02em;transition:all 0.15s}
+    .btn-outline:hover{background:var(--blue-light)}
+    .hero-visual{background:var(--grey-50);border:1px solid var(--grey-100);padding:32px;position:relative}
+    .hero-visual-label{font-size:10px;font-weight:600;color:var(--grey-400);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:20px}
+    .appliance-diagram{background:var(--charcoal);padding:24px 20px;font-family:'Courier New',monospace;font-size:11px;color:#8ea8c3;line-height:1.8}
+    .appliance-diagram .hi{color:#a8d8ea}
+    .appliance-diagram .ok{color:#6fcf97}
+    .appliance-diagram .warn{color:#f2c94c}
+    .spec-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--grey-100);font-size:13px}
+    .spec-row:last-child{border-bottom:none}
+    .spec-key{color:var(--grey-600);font-weight:500}
+    .spec-val{color:var(--charcoal);font-weight:600;font-family:'Courier New',monospace;font-size:12px}
+
+    /* ── STATS STRIP ── */
+    .stats-strip{background:var(--navy);padding:40px 48px;display:grid;grid-template-columns:repeat(3,1fr);gap:1px}
+    .stats-strip-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:0;width:100%}
+    .stat-block{padding:0 40px;border-right:1px solid rgba(255,255,255,0.1);text-align:left}
+    .stat-block:first-child{padding-left:0}
+    .stat-block:last-child{border-right:none}
+    .stat-num{font-size:36px;font-weight:700;color:var(--white);letter-spacing:-0.02em;font-family:Georgia,serif}
+    .stat-label{font-size:12px;color:rgba(255,255,255,0.55);margin-top:4px;line-height:1.4}
+
+    /* ── SECTIONS ── */
+    .section{padding:72px 48px;max-width:1200px;margin:0 auto}
+    .section-alt{background:#111827}
+    .section-alt .section{background:transparent}
+    .section-alt .section-header h2{color:#FFFFFF}
+    .section-alt .section-header p{color:rgba(255,255,255,0.55)}
+    .section-header{margin-bottom:36px;max-width:600px}
+    .section-header h2{font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:-0.02em;line-height:1.15;color:var(--charcoal);margin-bottom:10px;font-family:Georgia,serif}
+    .section-header p{font-size:15px;color:var(--grey-600);line-height:1.7}
+
+    /* ── ENGINES GRID ── */
+    .engines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--grey-200)}
+    .engine-card{padding:28px 24px;border-right:1px solid var(--grey-200);border-bottom:1px solid var(--grey-200)}
+    .engine-card:nth-child(3n){border-right:none}
+    .engine-card:nth-last-child(-n+3){border-bottom:none}
+    .engine-name{font-size:14px;font-weight:700;color:var(--charcoal);margin-bottom:8px}
+    .engine-desc{font-size:13px;color:var(--grey-600);line-height:1.6}
+    .engine-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--navy);background:var(--blue-light);padding:2px 8px;letter-spacing:0.04em;margin-bottom:12px}
+
+    /* ── FLOW TABLE ── */
+    .flow-table{width:100%;border-collapse:collapse;margin-top:36px;border:1px solid var(--grey-200)}
+    .flow-table th{background:var(--grey-50);font-size:11px;font-weight:600;color:var(--grey-600);text-align:left;padding:12px 16px;border-bottom:1px solid var(--grey-200);letter-spacing:0.04em}
+    .flow-table td{padding:14px 16px;border-bottom:1px solid var(--grey-100);font-size:13px;color:var(--charcoal);vertical-align:top}
+    .flow-table tr:last-child td{border-bottom:none}
+    .flow-table td:first-child{font-weight:700;color:var(--navy);width:180px;white-space:nowrap}
+    .flow-table td:nth-child(2){color:var(--grey-600);font-size:12px;font-family:'Courier New',monospace}
+
+    /* ── HARDWARE SPECS ── */
+    .spec-table{width:100%;border-collapse:collapse;border:1px solid var(--grey-200)}
+    .spec-table th{background:var(--charcoal);color:var(--white);font-size:11px;font-weight:600;text-align:left;padding:12px 16px;letter-spacing:0.04em}
+    .spec-table td{padding:12px 16px;border-bottom:1px solid var(--grey-100);font-size:13px}
+    .spec-table tr:last-child td{border-bottom:none}
+    .spec-table td:first-child{font-weight:600;color:var(--grey-600);width:200px}
+    .spec-table tr:nth-child(even) td{background:var(--grey-50)}
+
+    /* ── NOTIFY ── */
+    .notify-band{background:var(--navy);padding:64px 48px}
+    .notify-band-inner{max-width:560px;margin:0 auto;text-align:center}
+    .notify-band h2{font-size:28px;font-weight:700;color:var(--white);margin-bottom:10px;font-family:Georgia,serif}
+    .notify-band p{font-size:14px;color:rgba(255,255,255,0.6);margin-bottom:28px}
+    .notify-form{display:flex;gap:0}
+    .notify-input{flex:1;background:var(--white);border:none;color:var(--charcoal);font-family:inherit;font-size:14px;padding:12px 16px;outline:none}
+    .notify-input::placeholder{color:var(--grey-400)}
+    .notify-btn{font-size:13px;font-weight:600;color:var(--navy);background:var(--white);border:none;padding:12px 24px;cursor:pointer;white-space:nowrap;transition:background 0.15s}
+    .notify-btn:hover{background:var(--grey-100)}
+    .notify-msg{font-size:13px;margin-top:12px;text-align:center}
+    .notify-msg.ok{color:rgba(255,255,255,0.8)}
+    .notify-msg.err{color:#fca5a5}
+
+    /* ── FOOTER ── */
+    footer{background:var(--charcoal);padding:32px 48px;display:flex;align-items:center;justify-content:space-between}
+    footer p{font-size:12px;color:rgba(255,255,255,0.35)}
+    .footer-brand{font-size:12px;font-weight:700;color:rgba(255,255,255,0.6);letter-spacing:0.04em}
+
+    /* ── LOGIN ── */
+    #login{background:var(--grey-50);min-height:100vh;align-items:center;justify-content:center;padding:20px}
+    .login-wrap{width:100%;max-width:400px}
+    .login-header{margin-bottom:32px}
+    .login-header-logo{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+    .login-header-mark{width:40px;height:40px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+    .login-header-mark svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8}
+    .login-header h1{font-size:20px;font-weight:700;color:var(--charcoal);margin-bottom:4px;font-family:Georgia,serif}
+    .login-header p{font-size:13px;color:var(--grey-400)}
+    .login-panel{background:var(--white);border:1px solid var(--grey-200);padding:36px}
+    .form-group{margin-bottom:16px}
+    .form-label{font-size:11px;font-weight:600;color:var(--grey-600);letter-spacing:0.04em;display:block;margin-bottom:6px}
+    .form-input{width:100%;background:var(--white);border:1px solid var(--grey-200);color:var(--charcoal);font-family:inherit;font-size:14px;padding:10px 12px;outline:none;transition:border-color 0.15s;-webkit-appearance:none;border-radius:0}
+    .form-input:focus{border-color:var(--navy)}
+    .form-input::placeholder{color:var(--grey-200)}
+    .btn-login{width:100%;background:var(--navy);color:var(--white);font-size:13px;font-weight:600;padding:12px;border:none;cursor:pointer;letter-spacing:0.02em;margin-top:8px;transition:background 0.15s;border-radius:0}
+    .btn-login:hover{background:var(--navy-dark)}
+    .login-error{font-size:12px;color:var(--red);margin-top:10px;padding:10px 12px;background:var(--red-light);border-left:3px solid var(--red);display:none}
+    .login-back{margin-top:20px;text-align:center;font-size:12px;color:var(--grey-400)}
+    .login-back a{color:var(--navy);cursor:pointer;text-decoration:none;font-weight:500}
+
+    /* ── DASHBOARD ── */
+    #dashboard{background:var(--grey-50);min-height:100vh}
+    .dash-nav{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:1px solid var(--grey-100);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px}
+    .dash-nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+    .dash-nav-mark{width:30px;height:30px;background:var(--navy);display:flex;align-items:center;justify-content:center}
+    .dash-nav-mark svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.8}
+    .dash-nav-title{font-size:13px;font-weight:700;color:var(--charcoal);letter-spacing:0.01em}
+    .dash-nav-title span{font-size:10px;font-weight:400;color:var(--grey-400);display:block}
+    .dash-nav-right{display:flex;align-items:center;gap:12px}
+    .dash-user-label{font-size:12px;color:var(--grey-400)}
+    .btn-logout{font-size:11px;font-weight:600;color:var(--grey-600);background:transparent;border:1px solid var(--grey-200);padding:6px 14px;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em}
+    .btn-logout:hover{border-color:var(--red);color:var(--red)}
+    .dash-body{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px)}
+    .dash-sidebar{background:var(--white);border-right:1px solid var(--grey-100);padding:20px 0}
+    .sidebar-section{padding:0 12px;margin-bottom:24px}
+    .sidebar-section-label{font-size:10px;font-weight:600;color:var(--grey-400);letter-spacing:0.08em;padding:0 10px;margin-bottom:6px}
+    .sidebar-item{display:flex;align-items:center;gap:8px;padding:8px 10px;font-size:13px;color:var(--grey-600);cursor:pointer;transition:all 0.12s;border-left:2px solid transparent}
+    .sidebar-item:hover{background:var(--grey-50);color:var(--charcoal)}
+    .sidebar-item.active{background:var(--blue-light);color:var(--navy);border-left-color:var(--navy);font-weight:600}
     .dash-main{padding:28px;overflow-y:auto}
-    .dash-title{font-size:19px;font-weight:600;letter-spacing:-0.01em;margin-bottom:4px}
-    .dash-subtitle{font-size:12px;color:var(--slate);margin-bottom:28px}
-    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);margin-bottom:20px}
-    .kpi-card{background:var(--navy-mid);padding:22px 18px}
-    .kpi-label{font-size:10px;font-weight:500;color:var(--slate);letter-spacing:0.1em;margin-bottom:10px}
-    .kpi-value{font-size:26px;font-weight:700;letter-spacing:-0.02em;color:var(--white);line-height:1;margin-bottom:5px}
-    .kpi-delta{font-size:11px;color:var(--green)}
-    .dash-grid{display:grid;grid-template-columns:1fr 340px;gap:14px;margin-bottom:14px}
-    .dash-panel{background:var(--navy-mid);border:1px solid var(--border-subtle);padding:22px}
-    .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-    .panel-title{font-size:13px;font-weight:600;color:var(--white)}
-    .panel-meta{font-size:11px;color:var(--slate)}
-    .tele-table{width:100%;border-collapse:collapse}
-    .tele-table th{font-size:10px;font-weight:500;color:var(--slate);letter-spacing:0.08em;text-align:left;padding:0 0 10px;border-bottom:1px solid var(--border-subtle)}
-    .tele-table td{font-size:12px;color:var(--slate-light);padding:9px 0;border-bottom:1px solid rgba(138,155,176,0.06);vertical-align:middle}
-    .tele-table td:first-child{color:var(--teal);font-family:monospace;font-size:11px}
-    .tele-table tr:last-child td{border-bottom:none}
-    .alert-feed{display:flex;flex-direction:column;gap:7px}
-    .alert-item{display:flex;gap:10px;align-items:flex-start;padding:11px;background:var(--navy);border-left:2px solid transparent}
-    .alert-item.high{border-left-color:var(--red)}.alert-item.med{border-left-color:var(--amber)}.alert-item.low{border-left-color:var(--teal)}
-    .alert-dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0}
-    .alert-item.high .alert-dot{background:var(--red)}.alert-item.med .alert-dot{background:var(--amber)}.alert-item.low .alert-dot{background:var(--teal)}
-    .alert-content{flex:1;min-width:0}
-    .alert-msg{font-size:12px;color:var(--white);line-height:1.4}
-    .alert-time{font-size:10px;color:var(--slate);margin-top:2px}
-    .sys-status-grid{display:flex;flex-direction:column;gap:7px}
-    .sys-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--navy)}
-    .sys-name{font-size:12px;color:var(--slate-light)}
-    .sys-badge{font-size:10px;font-weight:600;letter-spacing:0.06em;padding:3px 8px}
-    .sys-badge.online{background:rgba(16,185,129,0.12);color:var(--green)}
-    .sys-badge.ready{background:rgba(0,194,203,0.1);color:var(--teal)}
-    .sys-badge.offline{background:rgba(229,57,53,0.12);color:var(--red)}
-    .reg-empty{text-align:center;padding:36px 20px;color:var(--slate);font-size:13px}
+    .dash-page-title{font-size:18px;font-weight:700;color:var(--charcoal);margin-bottom:2px;letter-spacing:-0.01em}
+    .dash-page-sub{font-size:12px;color:var(--grey-400);margin-bottom:24px}
+
+    /* ── KPI CARDS ── */
+    .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+    .kpi-card{background:var(--white);border:1px solid var(--grey-100);padding:20px}
+    .kpi-label{font-size:11px;font-weight:600;color:var(--grey-400);letter-spacing:0.04em;margin-bottom:10px}
+    .kpi-value{font-size:28px;font-weight:700;color:var(--charcoal);line-height:1;margin-bottom:4px;letter-spacing:-0.02em}
+    .kpi-sub{font-size:11px;color:var(--grey-400)}
+
+    /* ── PANELS ── */
+    .dash-grid{display:grid;grid-template-columns:1fr 320px;gap:12px;margin-bottom:12px}
+    .dash-panel{background:var(--white);border:1px solid var(--grey-100);padding:20px}
+    .panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--grey-100)}
+    .panel-title{font-size:13px;font-weight:700;color:var(--charcoal)}
+    .panel-meta{font-size:11px;color:var(--grey-400)}
+
+    /* ── TABLES ── */
+    .data-table{width:100%;border-collapse:collapse}
+    .data-table th{font-size:10px;font-weight:600;color:var(--grey-400);text-align:left;padding:0 0 8px;border-bottom:1px solid var(--grey-100);letter-spacing:0.04em}
+    .data-table td{font-size:12px;color:var(--grey-600);padding:9px 0;border-bottom:1px solid var(--grey-50);vertical-align:middle}
+    .data-table td:first-child{color:var(--navy);font-family:'Courier New',monospace;font-size:11px}
+    .data-table tr:last-child td{border-bottom:none}
+
+    /* ── SYS STATUS ── */
+    .sys-list{display:flex;flex-direction:column;gap:6px}
+    .sys-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--grey-50);border:1px solid var(--grey-100)}
+    .sys-name{font-size:12px;color:var(--grey-600);font-weight:500}
+    .badge{font-size:10px;font-weight:700;padding:3px 8px;letter-spacing:0.04em}
+    .badge.online{background:var(--green-light);color:var(--green)}
+    .badge.ready{background:var(--blue-light);color:var(--navy)}
+    .badge.offline{background:var(--red-light);color:var(--red)}
+
+    /* ── ALERTS ── */
+    .alert-list{display:flex;flex-direction:column;gap:6px}
+    .alert-row{padding:10px 12px;border-left:3px solid var(--grey-200);background:var(--grey-50)}
+    .alert-row.high{border-left-color:var(--red);background:var(--red-light)}
+    .alert-row.med{border-left-color:#D97706;background:var(--amber-light)}
+    .alert-row.low{border-left-color:var(--navy);background:var(--blue-light)}
+    .alert-msg{font-size:12px;color:var(--charcoal);font-weight:500;line-height:1.4}
+    .alert-meta{font-size:10px;color:var(--grey-400);margin-top:3px}
+
+    /* ── REG TABLE ── */
+    .reg-empty{text-align:center;padding:32px;color:var(--grey-400);font-size:13px;background:var(--grey-50);border:1px dashed var(--grey-200)}
+
+    /* ── PAYMENT ── */
+    .tx-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--grey-100);border:1px solid var(--grey-100);margin-bottom:16px}
+    .tx-kpi-card{background:var(--white);padding:16px}
+    .tx-kpi-label{font-size:10px;font-weight:600;color:var(--grey-400);letter-spacing:0.04em;margin-bottom:6px}
+    .tx-kpi-value{font-size:22px;font-weight:700;color:var(--charcoal);letter-spacing:-0.02em}
     .pay-form{display:flex;flex-direction:column;gap:14px}
-    .pay-label{font-size:11px;font-weight:500;color:var(--slate);letter-spacing:0.08em;display:block;margin-bottom:6px}
-    .pay-input{width:100%;background:var(--navy);border:1px solid var(--border-subtle);color:var(--white);font-family:inherit;font-size:13px;padding:10px 12px;outline:none;transition:border-color 0.2s;border-radius:0}
-    .pay-input:focus{border-color:var(--teal-dim)}
-    .pay-input::placeholder{color:var(--slate)}
-    .pay-select{width:100%;background:var(--navy);border:1px solid var(--border-subtle);color:var(--white);font-family:inherit;font-size:13px;padding:10px 12px;outline:none;border-radius:0;-webkit-appearance:none}
-    .btn-pay{background:var(--teal);color:var(--navy);font-size:12px;font-weight:600;padding:11px 24px;border:none;cursor:pointer;letter-spacing:0.04em;transition:background 0.2s;width:100%}
-    .btn-pay:hover{background:#00D6E0}
-    .btn-pay:disabled{background:var(--slate);cursor:not-allowed}
-    .pay-msg{font-size:12px;margin-top:8px;display:none}
-    .pay-msg.ok{color:var(--green)}.pay-msg.err{color:var(--red)}
-    .tx-status{font-size:10px;font-weight:600;letter-spacing:0.06em;padding:2px 7px;display:inline-block}
-    .tx-status.paid{background:rgba(16,185,129,0.12);color:var(--green)}
-    .tx-status.pending{background:rgba(245,158,11,0.12);color:var(--amber)}
-    .tx-status.failed{background:rgba(229,57,53,0.12);color:var(--red)}
-    .tx-kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border-subtle);border:1px solid var(--border-subtle);margin-bottom:18px}
-    .tx-kpi-card{background:var(--navy-mid);padding:16px 14px}
-    .tx-kpi-label{font-size:10px;color:var(--slate);letter-spacing:0.08em;margin-bottom:6px}
-    .tx-kpi-value{font-size:20px;font-weight:700;color:var(--white)}
-    @media(max-width:768px){
-      nav{padding:12px 16px}.status-badge{display:none}
-      .hero{padding:90px 16px 60px}.hero-glow{display:none}
-      section{padding:56px 16px}
-      .stack-grid{grid-template-columns:1fr}
-      .stats-bar{gap:24px}
-      .flow-steps{flex-direction:column}
-      .flow-step{border-right:none;border-bottom:1px solid var(--border-subtle)}
-      .flow-step:last-child{border-bottom:none}
-      footer{padding:28px 16px}
-      #login{padding:16px}.login-panel{padding:32px 24px}
-      .dash-body{grid-template-columns:1fr}.dash-sidebar{display:none}
-      .kpi-row{grid-template-columns:1fr 1fr}.dash-grid{grid-template-columns:1fr}
-      .dash-main{padding:16px}.threat-flow{padding:20px}
+    .pay-label{font-size:11px;font-weight:600;color:var(--grey-600);letter-spacing:0.04em;display:block;margin-bottom:6px}
+    .pay-input,.pay-select{width:100%;background:var(--white);border:1px solid var(--grey-200);color:var(--charcoal);font-family:inherit;font-size:13px;padding:10px 12px;outline:none;transition:border-color 0.15s;border-radius:0;-webkit-appearance:none}
+    .pay-input:focus,.pay-select:focus{border-color:var(--navy)}
+    .pay-input::placeholder{color:var(--grey-200)}
+    .btn-pay{background:var(--navy);color:var(--white);font-size:12px;font-weight:600;padding:11px 24px;border:none;cursor:pointer;letter-spacing:0.02em;width:100%;transition:background 0.15s;margin-top:4px}
+    .btn-pay:hover{background:var(--navy-dark)}
+    .btn-pay:disabled{background:var(--grey-200);cursor:not-allowed}
+    .pay-msg{font-size:12px;margin-top:8px;display:none;padding:8px 12px}
+    .pay-msg.ok{background:var(--green-light);color:var(--green)}
+    .pay-msg.err{background:var(--red-light);color:var(--red)}
+    .tx-status{font-size:10px;font-weight:700;letter-spacing:0.04em;padding:2px 8px}
+    .tx-status.paid{background:var(--green-light);color:var(--green)}
+    .tx-status.pending{background:var(--amber-light);color:var(--amber)}
+    .tx-status.failed{background:var(--red-light);color:var(--red)}
+    .webhook-note{background:var(--grey-50);border:1px solid var(--grey-100);padding:12px;font-size:11px;color:var(--grey-600);line-height:1.7;border-left:3px solid var(--navy)}
+    .webhook-note strong{color:var(--navy)}
+
+    /* ── PIPELINE ── */
+    .pipeline{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,0.06)}
+    .pipe-step{display:flex;gap:0;align-items:stretch;background:#1a2535;opacity:0;transform:translateY(12px);transition:opacity 0.4s ease,transform 0.4s ease}
+    .pipe-step.visible{opacity:1;transform:translateY(0)}
+    .pipe-step.active{background:#1f2d42;border-left:3px solid #4a9eda}
+    .pipe-step:not(.active){border-left:3px solid transparent}
+    .pipe-num{width:48px;min-width:48px;background:#1B3A5C;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+    .pipe-step.active .pipe-num{background:#2c5282}
+    .pipe-body{padding:16px 20px;flex:1;display:flex;align-items:center;gap:24px;border-left:1px solid rgba(255,255,255,0.06)}
+    .pipe-name{font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;width:160px;min-width:160px}
+    .pipe-desc{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5;flex:1}
+    .pipe-tag{font-size:10px;font-weight:600;color:#90cdf4;background:rgba(74,158,218,0.12);display:inline-block;padding:3px 10px;letter-spacing:0.04em;border:1px solid rgba(74,158,218,0.2);white-space:nowrap}
+
+    /* ── HARDWARE GRID ── */
+    .hw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--grey-200)}
+    .hw-item{padding:20px 22px;border-right:1px solid var(--grey-200);border-bottom:1px solid var(--grey-200)}
+    .hw-item:nth-child(3n){border-right:none}
+    .hw-item:nth-last-child(-n+3){border-bottom:none}
+    .hw-label{font-size:10px;font-weight:600;color:var(--grey-400);letter-spacing:0.08em;margin-bottom:6px}
+    .hw-value{font-size:16px;font-weight:700;color:var(--charcoal);margin-bottom:2px}
+    .hw-sub{font-size:12px;color:var(--grey-600)}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px){
+      .hero{grid-template-columns:1fr;padding:100px 24px 60px;gap:40px}
+      .hero-visual{display:none}
+      nav{padding:0 24px}
+      .stats-strip{padding:36px 24px}
+      .stats-strip-inner{grid-template-columns:1fr;gap:24px}
+      .stat-block{border-right:none;padding-left:0;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:20px}
+      .stat-block:last-child{border-bottom:none;padding-bottom:0}
+      .section{padding:56px 24px}
+      .pipeline{gap:1px}
+      .pipe-body{flex-wrap:wrap;gap:8px}
+      .pipe-name{width:100%;min-width:unset}
+      .engines-grid{grid-template-columns:1fr}
+      .engine-card{border-right:none}
+      .engine-card:nth-last-child(-n+3){border-bottom:1px solid var(--grey-200)}
+      .engine-card:last-child{border-bottom:none}
+      .notify-band{padding:48px 24px}
+      footer{padding:24px;flex-direction:column;gap:8px;text-align:center}
+      .dash-body{grid-template-columns:1fr}
+      .dash-sidebar{display:none}
+      .kpi-row{grid-template-columns:1fr 1fr}
+      .dash-grid{grid-template-columns:1fr}
     }
-    @media(max-width:400px){
-      h1{font-size:28px}.stats-bar{flex-direction:column;gap:20px}.kpi-row{grid-template-columns:1fr}
+    @media(max-width:480px){
+      .kpi-row{grid-template-columns:1fr}
+      .notify-form{flex-direction:column}
     }
     </style>
     </head>
     <body>
 
-    <!-- LOGO PLACEHOLDER: Replace the symbol below with your custom logo SVG paths -->
-    <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="snsmlogo" viewBox="0 0 40 44">
-      <!-- Your logo paths go here -->
-    </symbol>
-    </svg>
-
     <!-- LANDING -->
     <div id="landing" class="view active">
+      <div class="hero-bg"></div>
       <nav>
-        <a class="logo-mark" onclick="showView('landing')">
-          <svg width="30" height="33" viewBox="0 0 40 44"><use href="#snsmlogo"/></svg>
-          <div class="logo-wordmark">SENTINEL NSM<span>Network Security Monitoring</span></div>
+        <a class="nav-logo" onclick="showView('landing')">
+          <div class="nav-logo-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+          </div>
+          <div class="nav-brand">SENTINEL NSM<span>Network Security Monitoring</span></div>
         </a>
         <div class="nav-right">
-          <div class="status-badge"><div class="status-dot"></div>System in Development</div>
+          <div class="nav-pill live">In development</div>
           <button class="btn-nav" onclick="showView('login')">Admin Access</button>
         </div>
       </nav>
 
       <div class="hero">
-        <div class="hero-grid"></div>
-        <div class="hero-glow"></div>
-        <div class="hero-content">
-          <h1>See the network.<br><span class="accent">Stop the threat.</span></h1>
-          <p class="hero-desc">Sentinel NSM is a purpose-built 2U appliance combining Zeek, Suricata, and Wazuh with a local AI correlation layer, delivering enterprise-grade threat detection at a price accessible to Philippine SMEs.</p>
+        <div class="hero-left">
+          <div class="hero-eyebrow">Purpose-built for Philippine SMEs</div>
+          <h1>Network visibility that stops threats before they reach your POS.</h1>
+          <p class="hero-desc">Sentinel NSM is a 2U appliance combining Zeek, Suricata, and Wazuh with an on-premises AI correlation layer — enterprise-grade detection at a price Philippine businesses can deploy.</p>
           <div class="hero-actions">
-            <button class="btn-primary" onclick="goTo('about')">How it works</button>
+            <button class="btn-primary" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">See how it works</button>
+            <button class="btn-outline" onclick="document.getElementById('notify').scrollIntoView({behavior:'smooth'})">Get notified</button>
           </div>
-          <div class="stats-bar">
-            <div class="stat"><div class="stat-value">100%</div><div class="stat-label">On-premises processing</div></div>
-            <div class="stat"><div class="stat-value">111K+</div><div class="stat-label">Detection rules</div></div>
-            <div class="stat"><div class="stat-value">0ms</div><div class="stat-label">Network impact on failure</div></div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-visual-label">Live system telemetry</div>
+          <div class="appliance-diagram">
+    <span class="hi">sentinel-nsm-01</span> — eth0 passive / eth1 mgmt<br>
+    uptime: <span class="ok">14d 07h 22m</span><br>
+    &nbsp;<br>
+    zeek&nbsp;&nbsp;&nbsp;&nbsp; <span class="ok">RUNNING</span>&nbsp; flows/s: 1,847<br>
+    suricata <span class="ok">RUNNING</span>&nbsp; alerts/h: 23<br>
+    wazuh&nbsp;&nbsp;&nbsp; <span class="ok">RUNNING</span>&nbsp; events/m: 412<br>
+    ai-corr&nbsp; <span class="ok">RUNNING</span>&nbsp; risk: LOW<br>
+    &nbsp;<br>
+    last alert: <span class="warn">MEDIUM</span> — DNS anomaly<br>
+    signature db: 111,284 rules
+          </div>
+          <div style="margin-top:16px">
+            <div class="spec-row"><span class="spec-key">Capture interface</span><span class="spec-val">eth0 — SPAN passive</span></div>
+            <div class="spec-row"><span class="spec-key">Network impact</span><span class="spec-val">0 ms on failure</span></div>
+            <div class="spec-row"><span class="spec-key">Processing</span><span class="spec-val">100% on-premises</span></div>
           </div>
         </div>
       </div>
 
-      <section id="about">
-        <h2>Three engines.<br>One correlation layer.</h2>
-        <p class="section-desc">Sentinel NSM integrates proven open-source security engines with a local AI layer that correlates events across all sources — catching coordinated attacks that evade individual rules.</p>
-        <div class="stack-grid">
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
-            <div class="stack-name">Zeek</div>
-            <div class="stack-desc">Full network metadata — DNS queries, HTTP transactions, SSL certificates, file hashes, and complete connection records.</div>
+      <div class="section-alt">
+        <div class="section" id="about">
+          <div class="section-header">
+            <h2>How it works.</h2>
+            <p>Your network traffic passes through five stages — from passive capture to actionable response. Everything runs on-site, nothing leaves the building.</p>
           </div>
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-            <div class="stack-name">Suricata</div>
-            <div class="stack-desc">Signature-based IDS/IPS with 111,000+ rules from Emerging Threats, Abuse.ch, and custom POS-specific rulesets.</div>
-          </div>
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-            <div class="stack-name">Wazuh</div>
-            <div class="stack-desc">SIEM and event correlation — log analysis, compliance monitoring, and active response integration.</div>
-          </div>
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-            <div class="stack-name">AI Correlation Layer</div>
-            <div class="stack-desc">Local quantized LLM analyzes structured event streams — identifies coordinated attack patterns that evade individual rules.</div>
-          </div>
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-            <div class="stack-name">Policy Engine</div>
-            <div class="stack-desc">Graduated response — observe, alert, temporary containment, permanent block. AI issues risk scores; enforcement requires admin approval.</div>
-          </div>
-          <div class="stack-item">
-            <svg class="stack-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-            <div class="stack-name">POS-Aware Detection</div>
-            <div class="stack-desc">Payment processor whitelist at the Suricata pass rule level. Legitimate card transactions are never interrupted.</div>
-          </div>
-        </div>
-        <div class="threat-flow">
-          <div class="threat-flow-title">Detection flow — POS network attack scenario</div>
-          <div class="flow-steps">
-            <div class="flow-step"><div class="flow-step-num">01</div><div class="flow-step-name">Traffic Mirror</div><div class="flow-step-detail">Managed switch SPAN port/TUN → eth0 (passive, zero network impact)</div></div>
-            <div class="flow-step"><div class="flow-step-num">02</div><div class="flow-step-name">Zeek + Suricata</div><div class="flow-step-detail">Parallel analysis — metadata extraction and signature matching</div></div>
-            <div class="flow-step"><div class="flow-step-num">03</div><div class="flow-step-name">Wazuh Pipeline</div><div class="flow-step-detail">Event aggregation, log normalization, compliance checks</div></div>
-            <div class="flow-step"><div class="flow-step-num">04</div><div class="flow-step-name">AI Correlation</div><div class="flow-step-detail">Local LLM receives structured event stream — risk score and explanation</div></div>
-            <div class="flow-step"><div class="flow-step-num">05</div><div class="flow-step-name">Policy Decision</div><div class="flow-step-detail">Deterministic engine applies graduated response — admin gates enforcement</div></div>
-          </div>
-        </div>
-      </section>
 
-      <section id="hardware" style="padding-top:0">
-        <h2>Purpose-built hardware.</h2>
-        <p class="section-desc">2U rackmount appliance designed for SME server rooms and data closets. Enhanced airflow for sustained 24/7 operation.</p>
-        <div class="stack-grid" style="grid-template-columns:repeat(2,1fr)">
-          <div class="stack-item"><div class="stack-name">Server-grade CPU</div><div class="stack-desc">High core count, large cache for sustained packet processing under full Zeek, Suricata, and Wazuh concurrent load.</div></div>
-          <div class="stack-item"><div class="stack-name">64 GB DDR4 ECC RAM</div><div class="stack-desc">Error-correcting memory for 24/7 unattended operation. AI correlation layer, NSM engines, and SIEM run concurrently.</div></div>
-          <div class="stack-item"><div class="stack-name">1 TB NVMe SSD</div><div class="stack-desc">High write throughput for continuous log ingestion from Zeek, Suricata, and Wazuh event pipelines.</div></div>
-          <div class="stack-item"><div class="stack-name">Dual 10GbE NIC</div><div class="stack-desc">First NIC captures a silent copy of all network traffic via the switch SPAN port or TUN. Second NIC handles dashboard access and updates.</div></div>
-          <div class="stack-item"><div class="stack-name">Dual Redundant PSU</div><div class="stack-desc">Hot-swappable redundant power supplies ensure continuous operation. Single PSU failure does not interrupt monitoring or detection.</div></div>
-          <div class="stack-item"><div class="stack-name">2U Rackmount Chassis</div><div class="stack-desc">Enhanced airflow with optimized fan layout for sustained 24/7 operation in SME server rooms and data closets.</div></div>
+          <!-- ANIMATED PIPELINE -->
+          <div class="pipeline" id="pipeline">
+            <div class="pipe-step" data-step="0">
+              <div class="pipe-num">1</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Network Capture</div>
+                <div class="pipe-desc">A silent copy of all traffic mirrors to Sentinel via your switch SPAN port. Your network is never touched — if the appliance fails, traffic flows on.</div>
+                <div class="pipe-tag">eth0 — passive tap</div>
+              </div>
+            </div>
+            <div class="pipe-step" data-step="1">
+              <div class="pipe-num">2</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Detection Engines</div>
+                <div class="pipe-desc">Zeek extracts metadata from every connection. Suricata checks against 111K+ threat signatures. POS payment traffic is whitelisted — never interrupted.</div>
+                <div class="pipe-tag">Zeek + Suricata</div>
+              </div>
+            </div>
+            <div class="pipe-step" data-step="2">
+              <div class="pipe-num">3</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Event Aggregation</div>
+                <div class="pipe-desc">Wazuh collects and normalizes all events into a single pipeline — host logs, network alerts, and compliance checks in one place.</div>
+                <div class="pipe-tag">Wazuh SIEM</div>
+              </div>
+            </div>
+            <div class="pipe-step" data-step="3">
+              <div class="pipe-num">4</div>
+              <div class="pipe-body">
+                <div class="pipe-name">AI Correlation</div>
+                <div class="pipe-desc">A local LLM scores risk across all event streams. It catches coordinated attacks that slip past individual rules — running entirely on-premises.</div>
+                <div class="pipe-tag">Local LLM — no cloud</div>
+              </div>
+            </div>
+            <div class="pipe-step" data-step="4">
+              <div class="pipe-num">5</div>
+              <div class="pipe-body">
+                <div class="pipe-name">Policy Decision</div>
+                <div class="pipe-desc">The policy engine responds: observe, alert, contain, or block. AI scores the risk. You approve enforcement. Nothing is automatic without your say.</div>
+                <div class="pipe-tag">Admin-gated response</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <section id="notify">
-        <h2 style="font-size:22px;margin-bottom:10px">Stay informed.</h2>
-        <p class="section-desc" style="margin-bottom:0">Get notified when Sentinel NSM is available for deployment.</p>
-        <div class="notify-form">
-          <input class="notify-input" type="email" id="notify-email" placeholder="your@email.com" autocomplete="email">
-          <button class="btn-primary" onclick="doRegister()">Notify Me</button>
+
+
+      <div class="section" id="hardware">
+        <div class="section-header">
+          <h2>Purpose-built hardware.</h2>
+          <p>2U rackmount. On-premises. No cloud dependency.</p>
         </div>
-        <div class="notify-msg" id="notify-msg"></div>
-      </section>
+        <div class="hw-chassis">
+          <img src="https://www.supermicro.com/files_SYS/images/SYS/SYS-521E-WR_spec.png" alt="Supermicro 2U Rackmount Server" onerror="this.parentElement.style.display='none'">
+        </div>
+        <div class="hw-grid">
+          <div class="hw-item"><div class="hw-label">CPU</div><div class="hw-value">Server-grade</div><div class="hw-sub">High core count</div></div>
+          <div class="hw-item"><div class="hw-label">RAM</div><div class="hw-value">64 GB DDR4 ECC</div><div class="hw-sub">Error-correcting</div></div>
+          <div class="hw-item"><div class="hw-label">Storage</div><div class="hw-value">1 TB NVMe SSD</div><div class="hw-sub">High write throughput</div></div>
+          <div class="hw-item"><div class="hw-label">Network</div><div class="hw-value">Dual 10GbE</div><div class="hw-sub">eth0 passive · eth1 mgmt</div></div>
+          <div class="hw-item"><div class="hw-label">Power</div><div class="hw-value">Dual PSU</div><div class="hw-sub">Hot-swappable redundant</div></div>
+          <div class="hw-item"><div class="hw-label">Form factor</div><div class="hw-value">2U Rackmount</div><div class="hw-sub">24/7 sustained operation</div></div>
+        </div>
+      </div>
+
+      <div class="notify-band" id="notify">
+        <div class="notify-band-inner">
+          <h2>Get notified at launch.</h2>
+          <p>Sentinel NSM is in active development. Leave your email and we will reach out when deployment is available.</p>
+          <div class="notify-form">
+            <input class="notify-input" type="email" id="notify-email" placeholder="your@company.com" autocomplete="email">
+            <button class="notify-btn" onclick="doRegister()">Notify me</button>
+          </div>
+          <div class="notify-msg" id="notify-msg"></div>
+        </div>
+      </div>
 
       <footer>
-        <a class="logo-mark" onclick="showView('landing')">
-          <svg width="24" height="26" viewBox="0 0 40 44"><use href="#snsmlogo"/></svg>
-          <div class="logo-wordmark" style="font-size:11px">SENTINEL NSM<span>Network Security Monitoring</span></div>
-        </a>
-        <p>Copyright &reg; 2026 Sentinel NSM. All rights reserved.</p>
+        <div class="footer-brand">SENTINEL NSM</div>
+        <p>Copyright &copy; 2026 Sentinel NSM. All rights reserved.</p>
       </footer>
     </div>
 
     <!-- LOGIN -->
     <div id="login" class="view">
-      <div class="login-panel">
-        <div class="login-logo">
-          <a class="logo-mark" onclick="showView('landing')">
-            <svg width="30" height="33" viewBox="0 0 40 44"><use href="#snsmlogo"/></svg>
-            <div class="logo-wordmark">SENTINEL NSM<span>Network Security Monitoring</span></div>
-          </a>
+      <div class="login-wrap">
+        <div class="login-header">
+          <div class="login-header-logo">
+            <div class="login-header-mark">
+              <svg viewBox="0 0 24 24"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+            </div>
+            <div class="nav-brand">SENTINEL NSM<span>Admin Console</span></div>
+          </div>
+          <h1>Admin Access</h1>
+          <p>Restricted — authorized personnel only</p>
         </div>
-        <div class="login-title">Admin Access</div>
-        <div class="login-sub">Restricted — authorized personnel only</div>
-        <form method="POST" action="/">
-        <div class="form-group">
-          <label class="form-label" for="username">Username</label>
-          <input class="form-input" type="text" id="username" name="login_username" placeholder="admin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <div class="login-panel">
+          <form method="POST" action="/">
+            <div class="form-group">
+              <label class="form-label" for="username">Username</label>
+              <input class="form-input" type="text" id="username" name="login_username" placeholder="admin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="password">Password</label>
+              <input class="form-input" type="password" id="password" name="login_password" placeholder="••••••••" autocomplete="current-password">
+            </div>
+            <button class="btn-login" type="submit">Sign in</button>
+            <?php if ($login_error): ?>
+            <div class="login-error" style="display:block">Invalid credentials. Access denied.</div>
+            <?php endif; ?>
+          </form>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <input class="form-input" type="password" id="password" name="login_password" placeholder="••••••••" autocomplete="current-password">
-        </div>
-        <button class="btn-login" type="submit">Authenticate</button>
-        <?php if ($login_error): ?>
-        <div class="login-error" style="display:block">Invalid credentials. Access denied.</div>
-        <?php endif; ?>
-        </form>
-        <div class="login-footer"><a onclick="showView('landing')">← Back to sentinel-nsm.com</a></div>
+        <div class="login-back"><a onclick="showView('landing')">← Back to sentinel-nsm.com</a></div>
       </div>
     </div>
 
     <!-- DASHBOARD -->
     <div id="dashboard" class="view">
       <div class="dash-nav">
-        <a class="logo-mark" onclick="showView('landing')">
-          <svg width="26" height="29" viewBox="0 0 40 44"><use href="#snsmlogo"/></svg>
-          <div class="logo-wordmark" style="font-size:12px">SENTINEL NSM<span>Admin Console</span></div>
-        </a>
+        <div class="dash-nav-logo" onclick="showView('landing')">
+          <div class="dash-nav-mark">
+            <svg viewBox="0 0 24 24"><path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z"/></svg>
+          </div>
+          <div class="dash-nav-title">SENTINEL NSM<span>Admin Console</span></div>
+        </div>
         <div class="dash-nav-right">
-          <div class="dash-user">admin</div>
+          <span class="dash-user-label">Signed in as <?= htmlspecialchars($_SESSION['user'] ?? 'admin') ?></span>
           <button class="btn-logout" onclick="window.location.href='?logout=1'">Sign out</button>
         </div>
       </div>
       <div class="dash-body">
         <div class="dash-sidebar">
           <div class="sidebar-section">
-            <div class="sidebar-label">Overview</div>
+            <div class="sidebar-section-label">Overview</div>
             <div class="sidebar-item active" id="nav-dashboard" onclick="showDashPanel('dashboard')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard
             </div>
@@ -571,13 +729,13 @@ data:
             </div>
           </div>
           <div class="sidebar-section">
-            <div class="sidebar-label">System</div>
+            <div class="sidebar-section-label">System</div>
             <div class="sidebar-item" id="nav-system" onclick="showDashPanel('dashboard')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>System Status
             </div>
           </div>
           <div class="sidebar-section">
-            <div class="sidebar-label">Integrations</div>
+            <div class="sidebar-section-label">Integrations</div>
             <div class="sidebar-item" id="nav-payment" onclick="showDashPanel('payment')">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>Payment Gateway
             </div>
@@ -587,61 +745,58 @@ data:
 
           <!-- MAIN DASHBOARD PANEL -->
           <div id="main-panel">
-            <div class="dash-title">Operations Overview</div>
-            <div class="dash-subtitle" id="dash-time">—</div>
+            <div class="dash-page-title">Operations Overview</div>
+            <div class="dash-page-sub" id="dash-time">—</div>
             <div class="kpi-row">
-              <div class="kpi-card"><div class="kpi-label">Total Visits</div><div class="kpi-value" id="kpi-visits">—</div><div class="kpi-delta">Live from MariaDB</div></div>
-              <div class="kpi-card"><div class="kpi-label">Registrations</div><div class="kpi-value" id="kpi-regs">—</div><div class="kpi-delta">Launch signups</div></div>
-              <div class="kpi-card"><div class="kpi-label">Application</div><div class="kpi-value" id="kpi-status" style="font-size:15px;padding-top:6px">—</div><div class="kpi-delta" id="kpi-host">—</div></div>
-              <div class="kpi-card"><div class="kpi-label">PHP Runtime</div><div class="kpi-value" id="kpi-php" style="font-size:16px;padding-top:5px">—</div><div class="kpi-delta">App server</div></div>
+              <div class="kpi-card"><div class="kpi-label">Total Visits</div><div class="kpi-value" id="kpi-visits">—</div><div class="kpi-sub">From MariaDB</div></div>
+              <div class="kpi-card"><div class="kpi-label">Registrations</div><div class="kpi-value" id="kpi-regs">—</div><div class="kpi-sub">Launch signups</div></div>
+              <div class="kpi-card"><div class="kpi-label">Application</div><div class="kpi-value" id="kpi-status" style="font-size:16px;padding-top:4px">—</div><div class="kpi-sub" id="kpi-host">—</div></div>
+              <div class="kpi-card"><div class="kpi-label">PHP Runtime</div><div class="kpi-value" id="kpi-php" style="font-size:16px;padding-top:4px">—</div><div class="kpi-sub">App server</div></div>
             </div>
             <div class="dash-grid">
               <div class="dash-panel">
-                <div class="panel-header"><div class="panel-title">Recent Web Telemetry</div><div class="panel-meta" id="tele-count">—</div></div>
-                <table class="tele-table">
+                <div class="panel-header"><div class="panel-title">Web Telemetry</div><div class="panel-meta" id="tele-count">—</div></div>
+                <table class="data-table">
                   <thead><tr><th>Timestamp</th><th>Path</th><th>User Agent</th></tr></thead>
-                  <tbody id="tele-body"><tr><td colspan="3" style="color:var(--slate);padding:20px 0;font-size:12px">Loading...</td></tr></tbody>
+                  <tbody id="tele-body"><tr><td colspan="3" style="color:var(--grey-400);padding:20px 0;font-size:12px">Loading...</td></tr></tbody>
                 </table>
               </div>
-              <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;flex-direction:column;gap:12px">
                 <div class="dash-panel">
                   <div class="panel-header"><div class="panel-title">System Health</div><div class="panel-meta">Live</div></div>
-                  <div class="sys-status-grid" id="sys-status"><div class="sys-item"><span class="sys-name">Loading...</span></div></div>
+                  <div class="sys-list" id="sys-status"><div class="sys-item"><span class="sys-name">Loading...</span></div></div>
                 </div>
                 <div class="dash-panel">
                   <div class="panel-header"><div class="panel-title">Security Events</div><div class="panel-meta">Simulated</div></div>
-                  <div class="alert-feed">
-                    <div class="alert-item med"><div class="alert-dot"></div><div class="alert-content"><div class="alert-msg">Unusual outbound DNS query pattern on POS-03</div><div class="alert-time">2026-09-03 07:41:22 — Zeek · MEDIUM</div></div></div>
-                    <div class="alert-item low"><div class="alert-dot"></div><div class="alert-content"><div class="alert-msg">New device fingerprint on management VLAN</div><div class="alert-time">2026-09-03 06:18:04 — Suricata · LOW</div></div></div>
-                    <div class="alert-item low"><div class="alert-dot"></div><div class="alert-content"><div class="alert-msg">SSL certificate change on payment gateway endpoint</div><div class="alert-time">2026-09-03 05:02:55 — Zeek · LOW</div></div></div>
+                  <div class="alert-list">
+                    <div class="alert-row med"><div class="alert-msg">Unusual outbound DNS query pattern on POS-03</div><div class="alert-meta">2026-09-03 07:41:22 — Zeek · MEDIUM</div></div>
+                    <div class="alert-row low"><div class="alert-msg">New device fingerprint on management VLAN</div><div class="alert-meta">2026-09-03 06:18:04 — Suricata · LOW</div></div>
+                    <div class="alert-row low"><div class="alert-msg">SSL certificate change on payment gateway endpoint</div><div class="alert-meta">2026-09-03 05:02:55 — Zeek · LOW</div></div>
                   </div>
                 </div>
               </div>
             </div>
             <div class="dash-panel">
               <div class="panel-header"><div class="panel-title">Launch Registrations</div><div class="panel-meta" id="reg-count">—</div></div>
-              <div id="reg-body"><div class="reg-empty">Loading...</div></div>
+              <div id="reg-body"><div class="reg-empty">No registrations yet.</div></div>
             </div>
           </div>
 
-          <!-- PAYMENT GATEWAY PANEL -->
+          <!-- PAYMENT PANEL -->
           <div id="payment-panel" style="display:none">
-            <div class="dash-title">Payment Gateway</div>
-            <div class="dash-subtitle" style="color:var(--amber)">Mock PayMongo — Sandbox Mode</div>
+            <div class="dash-page-title">Payment Gateway</div>
+            <div class="dash-page-sub" style="color:#D97706">Mock PayMongo — Sandbox Mode</div>
             <div class="dash-grid">
               <div class="dash-panel">
-                <div class="panel-header">
-                  <div class="panel-title">Transaction Log</div>
-                  <div class="panel-meta" id="tx-meta">—</div>
-                </div>
+                <div class="panel-header"><div class="panel-title">Transaction Log</div><div class="panel-meta" id="tx-meta">—</div></div>
                 <div class="tx-kpi">
                   <div class="tx-kpi-card"><div class="tx-kpi-label">Total</div><div class="tx-kpi-value" id="tx-total">—</div></div>
                   <div class="tx-kpi-card"><div class="tx-kpi-label">Paid</div><div class="tx-kpi-value" id="tx-paid" style="color:var(--green)">—</div></div>
                   <div class="tx-kpi-card"><div class="tx-kpi-label">Volume</div><div class="tx-kpi-value" id="tx-volume" style="font-size:14px;padding-top:4px">—</div></div>
                 </div>
-                <table class="tele-table">
+                <table class="data-table">
                   <thead><tr><th>PayMongo ID</th><th>Amount</th><th>Description</th><th>Source</th><th>Status</th><th>Time</th></tr></thead>
-                  <tbody id="tx-body"><tr><td colspan="6" style="color:var(--slate);padding:20px 0;font-size:12px">No transactions yet.</td></tr></tbody>
+                  <tbody id="tx-body"><tr><td colspan="6" style="color:var(--grey-400);padding:20px 0;font-size:12px">No transactions yet.</td></tr></tbody>
                 </table>
               </div>
               <div class="dash-panel">
@@ -665,8 +820,8 @@ data:
                       <option value="pesonet">PESONet</option>
                     </select>
                   </div>
-                  <div style="background:var(--navy);border:1px solid var(--border-subtle);padding:12px;font-size:11px;color:var(--slate);line-height:1.8">
-                    <strong style="color:var(--teal);display:block;margin-bottom:4px">Mock Webhook Flow</strong>
+                  <div class="webhook-note">
+                    <strong>Mock Webhook Flow</strong><br>
                     Pay → MariaDB (pending) → Signature computed → Webhook processed inline → MariaDB (paid) → Log refreshed
                   </div>
                   <button class="btn-pay" id="btn-pay" onclick="doPayment()">Process Payment</button>
@@ -678,160 +833,164 @@ data:
 
         </div>
       </div>
-      <footer style="margin-top:0">
-        <p>Copyright &reg; 2026 Sentinel NSM. All rights reserved.</p>
-      </footer>
     </div>
 
     <script>
+    // Pipeline scroll animation
+    (function(){
+      let current = -1;
+      function animatePipeline(){
+        const steps = document.querySelectorAll('.pipe-step');
+        if(!steps.length) return;
+        const winH = window.innerHeight;
+        steps.forEach((step, i) => {
+          const rect = step.getBoundingClientRect();
+          if(rect.top < winH * 0.82){
+            setTimeout(()=>{
+              step.classList.add('visible');
+            }, i * 120);
+          }
+        });
+        // Highlight active step as user scrolls
+        steps.forEach((step, i) => {
+          const rect = step.getBoundingClientRect();
+          if(rect.top < winH * 0.5 && rect.bottom > winH * 0.3){
+            if(current !== i){
+              steps.forEach(s => s.classList.remove('active'));
+              step.classList.add('active');
+              current = i;
+            }
+          }
+        });
+      }
+      window.addEventListener('scroll', animatePipeline, {passive:true});
+      window.addEventListener('load', animatePipeline);
+      setTimeout(animatePipeline, 300);
+    })();
+
     function showView(id){
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       window.scrollTo(0,0);
     }
 
-    function goTo(id){
-      document.getElementById(id).scrollIntoView({behavior:'smooth'});
+    function showDashPanel(panel){
+      document.getElementById('main-panel').style.display    = panel==='dashboard'?'block':'none';
+      document.getElementById('payment-panel').style.display = panel==='payment'  ?'block':'none';
+      document.querySelectorAll('.sidebar-item').forEach(i=>i.classList.remove('active'));
+      document.getElementById('nav-'+(panel==='payment'?'payment':'dashboard')).classList.add('active');
+      if(panel==='payment') loadTransactions();
     }
 
-    function showDashPanel(panel) {
-      document.getElementById('main-panel').style.display    = panel === 'dashboard' ? 'block' : 'none';
-      document.getElementById('payment-panel').style.display = panel === 'payment'   ? 'block' : 'none';
-      document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
-      document.getElementById('nav-' + (panel === 'payment' ? 'payment' : 'dashboard')).classList.add('active');
-      if (panel === 'payment') loadTransactions();
-    }
-
-    async function doPayment() {
-      const amount = document.getElementById('pay-amount').value.trim();
-      const desc   = document.getElementById('pay-desc').value.trim();
-      const source = document.getElementById('pay-source').value;
-      const msg    = document.getElementById('pay-msg');
-      const btn    = document.getElementById('btn-pay');
-      if (!amount || parseInt(amount) < 100) {
-        msg.className = 'pay-msg err'; msg.style.display = 'block';
-        msg.textContent = 'Minimum amount is 100 centavos (₱1.00)'; return;
+    async function doPayment(){
+      const amount=document.getElementById('pay-amount').value.trim();
+      const desc  =document.getElementById('pay-desc').value.trim();
+      const source=document.getElementById('pay-source').value;
+      const msg   =document.getElementById('pay-msg');
+      const btn   =document.getElementById('btn-pay');
+      if(!amount||parseInt(amount)<100){
+        msg.className='pay-msg err';msg.style.display='block';
+        msg.textContent='Minimum amount is 100 centavos (₱1.00)';return;
       }
-      btn.disabled = true; btn.textContent = 'Processing...';
-      try {
-        const res = await fetch('/?api=pay', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-          body: `amount=${encodeURIComponent(amount)}&description=${encodeURIComponent(desc)}&source_type=${encodeURIComponent(source)}`
-        });
-        const data = await res.json();
-        msg.className = 'pay-msg ' + (data.success ? 'ok' : 'err');
-        msg.style.display = 'block';
-        msg.textContent = data.success ? `✓ ${data.message} — ${data.paymongo_id}` : data.message;
-        if (data.success) {
-          document.getElementById('pay-amount').value = '';
-          document.getElementById('pay-desc').value   = '';
-          setTimeout(loadTransactions, 500);
-        }
-      } catch(e) {
-        msg.className = 'pay-msg err'; msg.style.display = 'block';
-        msg.textContent = 'Request failed.';
-      }
-      btn.disabled = false; btn.textContent = 'Process Payment';
+      btn.disabled=true;btn.textContent='Processing...';
+      try{
+        const res=await fetch('/?api=pay',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+          body:`amount=${encodeURIComponent(amount)}&description=${encodeURIComponent(desc)}&source_type=${encodeURIComponent(source)}`});
+        const data=await res.json();
+        msg.className='pay-msg '+(data.success?'ok':'err');
+        msg.style.display='block';
+        msg.textContent=data.success?`Payment processed — ${data.paymongo_id}`:data.message;
+        if(data.success){document.getElementById('pay-amount').value='';document.getElementById('pay-desc').value='';setTimeout(loadTransactions,500);}
+      }catch(e){msg.className='pay-msg err';msg.style.display='block';msg.textContent='Request failed.';}
+      btn.disabled=false;btn.textContent='Process Payment';
     }
 
-    async function loadTransactions() {
-      try {
-        const res = await fetch('/?api=transactions');
-        if (!res.ok) return;
-        const d = await res.json();
-        document.getElementById('tx-total').textContent = d.total ?? '—';
-        document.getElementById('tx-paid').textContent  = d.paid  ?? '—';
-        document.getElementById('tx-meta').textContent  = d.total + ' transactions';
-        const txs = d.transactions ?? [];
-        const vol = txs.filter(t => t.status === 'paid').reduce((s,t) => s + parseInt(t.amount), 0);
-        document.getElementById('tx-volume').textContent = '₱' + (vol/100).toLocaleString('en-PH',{minimumFractionDigits:2});
-        document.getElementById('tx-body').innerHTML = txs.length === 0
-          ? '<tr><td colspan="6" style="color:var(--slate);padding:20px 0;font-size:12px">No transactions yet.</td></tr>'
-          : txs.map(t => `<tr>
-              <td style="font-family:monospace;font-size:10px">${t.paymongo_id.replace('pay_mock_','mock_')}</td>
-              <td style="color:var(--white)">₱${(parseInt(t.amount)/100).toFixed(2)}</td>
-              <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.description??'—'}</td>
-              <td>${t.source_type??'—'}</td>
+    async function loadTransactions(){
+      try{
+        const res=await fetch('/?api=transactions');
+        if(!res.ok)return;
+        const d=await res.json();
+        document.getElementById('tx-total').textContent=d.total??'—';
+        document.getElementById('tx-paid').textContent =d.paid ??'—';
+        document.getElementById('tx-meta').textContent =d.total+' transactions';
+        const txs=d.transactions??[];
+        const vol=txs.filter(t=>t.status==='paid').reduce((s,t)=>s+parseInt(t.amount),0);
+        document.getElementById('tx-volume').textContent='₱'+(vol/100).toLocaleString('en-PH',{minimumFractionDigits:2});
+        document.getElementById('tx-body').innerHTML=txs.length===0
+          ?'<tr><td colspan="6" style="color:var(--grey-400);padding:20px 0;font-size:12px">No transactions yet.</td></tr>'
+          :txs.map(t=>`<tr>
+              <td>${t.paymongo_id.replace('pay_mock_','mock_')}</td>
+              <td style="color:var(--charcoal);font-weight:600">₱${(parseInt(t.amount)/100).toFixed(2)}</td>
+              <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--grey-600)">${t.description??'—'}</td>
+              <td style="color:var(--grey-600)">${t.source_type??'—'}</td>
               <td><span class="tx-status ${t.status}">${t.status.toUpperCase()}</span></td>
-              <td style="font-size:11px">${t.created_at}</td>
+              <td style="font-size:11px;color:var(--grey-400)">${t.created_at}</td>
             </tr>`).join('');
-      } catch(e) {}
+      }catch(e){}
     }
 
     async function doRegister(){
-      const email = document.getElementById('notify-email').value.trim();
-      const msg   = document.getElementById('notify-msg');
-      if (!email) {
-        msg.className = 'notify-msg err'; msg.style.display = 'block';
-        msg.textContent = 'Please enter a valid email address.'; return;
-      }
-      try {
-        const res  = await fetch('/', {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'email='+encodeURIComponent(email)});
-        const data = await res.json();
-        msg.className = 'notify-msg ' + (data.success ? 'ok' : 'err');
-        msg.style.display = 'block';
-        msg.textContent = data.message;
-        if (data.success) document.getElementById('notify-email').value = '';
-      } catch(e) {
-        msg.className = 'notify-msg err'; msg.style.display = 'block';
-        msg.textContent = 'Request failed. Please try again.';
-      }
+      const email=document.getElementById('notify-email').value.trim();
+      const msg  =document.getElementById('notify-msg');
+      if(!email){msg.className='notify-msg err';msg.style.display='block';msg.textContent='Please enter a valid email address.';return;}
+      try{
+        const res =await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'email='+encodeURIComponent(email)});
+        const data=await res.json();
+        msg.className='notify-msg '+(data.success?'ok':'err');
+        msg.style.display='block';msg.textContent=data.message;
+        if(data.success)document.getElementById('notify-email').value='';
+      }catch(e){msg.className='notify-msg err';msg.style.display='block';msg.textContent='Request failed. Please try again.';}
     }
 
     function updateClock(){
-      const el = document.getElementById('dash-time');
-      if (el) el.textContent = new Date().toLocaleString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const el=document.getElementById('dash-time');
+      if(el)el.textContent=new Date().toLocaleString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     }
 
     async function loadDashboard(){
-      updateClock();
-      setInterval(updateClock,1000);
-      try {
-        const res = await fetch('?api=dashboard');
-        if (!res.ok) throw new Error();
-        const d = await res.json();
+      updateClock();setInterval(updateClock,1000);
+      try{
+        const res=await fetch('?api=dashboard');
+        if(!res.ok)throw new Error();
+        const d=await res.json();
         renderDashboard(d);
-      } catch(e) {
-        renderDashboard({
-          visits:0,registrations:0,
+      }catch(e){
+        renderDashboard({visits:0,registrations:0,
           status:{application:'ONLINE',php:'<?= $php_version ?>',mariadb:'<?= $mariadb_status ?>',host:'<?= $hostname ?>'},
-          telemetry:[],registrations_list:[]
-        });
+          telemetry:[],registrations_list:[]});
       }
     }
 
     function renderDashboard(d){
-      document.getElementById('kpi-visits').textContent = d.visits ?? '—';
-      document.getElementById('kpi-regs').textContent   = d.registrations ?? '—';
-      document.getElementById('kpi-status').textContent = d.status?.application ?? '—';
-      document.getElementById('kpi-php').textContent    = d.status?.php ?? '—';
-      document.getElementById('kpi-host').textContent   = d.status?.host ?? '—';
-      const mdb = d.status?.mariadb ?? '—';
-      document.getElementById('sys-status').innerHTML = `
-        <div class="sys-item"><span class="sys-name">Application</span><span class="sys-badge online">${d.status?.application??'—'}</span></div>
-        <div class="sys-item"><span class="sys-name">PHP Runtime</span><span class="sys-badge ready">${d.status?.php??'—'}</span></div>
-        <div class="sys-item"><span class="sys-name">MariaDB</span><span class="sys-badge ${mdb==='ONLINE'?'online':'offline'}">${mdb}</span></div>
-        <div class="sys-item"><span class="sys-name">Host Pod</span><span class="sys-badge ready">${d.status?.host??'—'}</span></div>
-      `;
-      const tele = d.telemetry ?? [];
-      document.getElementById('tele-count').textContent = tele.length + ' entries';
-      document.getElementById('tele-body').innerHTML = tele.length === 0
-        ? '<tr><td colspan="3" style="color:var(--slate);padding:20px 0;font-size:12px">No telemetry recorded</td></tr>'
-        : tele.map(t=>`<tr><td>${t.timestamp}</td><td style="color:var(--white)">${t.path}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.ua}</td></tr>`).join('');
-      const regs = d.registrations_list ?? [];
-      document.getElementById('reg-count').textContent = regs.length + ' total';
-      document.getElementById('reg-body').innerHTML = regs.length === 0
-        ? '<div class="reg-empty">No registrations yet.</div>'
-        : `<table class="tele-table"><thead><tr><th>Email</th><th>Registered</th></tr></thead><tbody>${regs.map(r=>`<tr><td>${r.email}</td><td style="color:var(--slate-light)">${r.created_at}</td></tr>`).join('')}</tbody></table>`;
+      document.getElementById('kpi-visits').textContent=d.visits??'—';
+      document.getElementById('kpi-regs').textContent  =d.registrations??'—';
+      document.getElementById('kpi-status').textContent=d.status?.application??'—';
+      document.getElementById('kpi-php').textContent   =d.status?.php??'—';
+      document.getElementById('kpi-host').textContent  =d.status?.host??'—';
+      const mdb=d.status?.mariadb??'—';
+      document.getElementById('sys-status').innerHTML=`
+        <div class="sys-item"><span class="sys-name">Application</span><span class="badge online">${d.status?.application??'—'}</span></div>
+        <div class="sys-item"><span class="sys-name">PHP Runtime</span><span class="badge ready">${d.status?.php??'—'}</span></div>
+        <div class="sys-item"><span class="sys-name">MariaDB</span><span class="badge ${mdb==='ONLINE'?'online':'offline'}">${mdb}</span></div>
+        <div class="sys-item"><span class="sys-name">Host Pod</span><span class="badge ready">${d.status?.host??'—'}</span></div>`;
+      const tele=d.telemetry??[];
+      document.getElementById('tele-count').textContent=tele.length+' entries';
+      document.getElementById('tele-body').innerHTML=tele.length===0
+        ?'<tr><td colspan="3" style="color:var(--grey-400);padding:20px 0;font-size:12px">No telemetry recorded</td></tr>'
+        :tele.map(t=>`<tr><td>${t.timestamp}</td><td style="color:var(--charcoal)">${t.path}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.ua}</td></tr>`).join('');
+      const regs=d.registrations_list??[];
+      document.getElementById('reg-count').textContent=regs.length+' total';
+      document.getElementById('reg-body').innerHTML=regs.length===0
+        ?'<div class="reg-empty">No registrations yet.</div>'
+        :`<table class="data-table"><thead><tr><th>Email</th><th>Registered</th></tr></thead><tbody>${regs.map(r=>`<tr><td style="color:var(--charcoal);font-family:inherit">${r.email}</td><td style="color:var(--grey-400)">${r.created_at}</td></tr>`).join('')}</tbody></table>`;
     }
 
-    <?php if ($is_auth): ?>
-    document.addEventListener('DOMContentLoaded',()=>{ showView('dashboard'); loadDashboard(); });
-    <?php elseif (isset($_GET['view']) && $_GET['view']==='login'): ?>
-    document.addEventListener('DOMContentLoaded',()=>{ showView('login'); });
+    <?php if($is_auth): ?>
+    document.addEventListener('DOMContentLoaded',()=>{showView('dashboard');loadDashboard();});
+    <?php elseif(isset($_GET['view'])&&$_GET['view']==='login'): ?>
+    document.addEventListener('DOMContentLoaded',()=>{showView('login');});
     <?php else: ?>
-    document.addEventListener('DOMContentLoaded',()=>{ showView('landing'); });
+    document.addEventListener('DOMContentLoaded',()=>{showView('landing');});
     <?php endif; ?>
     </script>
     </body>
