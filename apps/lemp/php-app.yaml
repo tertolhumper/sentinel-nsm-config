@@ -61,8 +61,8 @@ data:
     unset($_SESSION['login_error']);
 
     $host = 'mariadb';
-    $db   = 'calmapps';
-    $user = 'calmapps';
+    $db   = 'sentinel_nsm';
+    $user = 'sentinel';
     $pass = getenv('MARIADB_PASSWORD') ?: '';
 
     $pdo = null;

@@ -1,0 +1,11 @@
+auth:
+  database: sentinel_nsm
+  username: sentinel
+  existingSecret: mariadb-passwords
+primary:
+  livenessProbe:
+    timeoutSeconds: 5
+  persistence:
+    enabled: false
+  readinessProbe:
+    timeoutSeconds: 5
