@@ -4,13 +4,14 @@ Sentinel NSM Kubernetes GitOps configuration repository. All cluster state is ma
 
 ## Repository Structure
 
-    argocd/           ArgoCD Application definitions
-    apps/lemp/        LEMP stack manifests — nginx, PHP-FPM, ConfigMaps
-    helm/argocd/      ArgoCD Helm values
-    helm/jenkins/     Jenkins Helm values
-    helm/nfs/         NFS provisioner Helm values
-    helm/prometheus/  kube-prometheus-stack Helm values
-    helm/vault/       HashiCorp Vault Helm values
+    argocd/                ArgoCD Application definitions
+    apps/lemp/             LEMP stack manifests — nginx, PHP-FPM, cloudflared, ESO
+    apps/metrics-server/   metrics-server manifest for Prometheus scraping
+    helm/argocd/           ArgoCD Helm values
+    helm/jenkins/          Jenkins Helm values
+    helm/nfs/              NFS provisioner Helm values
+    helm/prometheus/       kube-prometheus-stack Helm values
+    helm/vault/            HashiCorp Vault Helm values
 
 ## Deployment Flow
 
@@ -31,6 +32,8 @@ Sentinel NSM Kubernetes GitOps configuration repository. All cluster state is ma
 |---|---|---|
 | sentinel-nsm | helm/argocd | argocd |
 | sentinel-php-app | apps/lemp | lemp |
+| external-secrets | upstream chart | external-secrets |
+| headlamp | upstream chart | headlamp |
 
 ## LEMP Stack Manifests (apps/lemp/)
 
@@ -40,13 +43,19 @@ Sentinel NSM Kubernetes GitOps configuration repository. All cluster state is ma
 | nginx-service.yaml | nginx NodePort Service (30080) |
 | nginx-configmap.yaml | nginx site configuration |
 | php-fpm-deployment.yaml | PHP-FPM Deployment — 4 replicas |
+| php-fpm-service.yaml | PHP-FPM ClusterIP Service (9000) |
+| php-fpm-configmap.yaml | PHP-FPM configuration |
 | php-app.yaml | PHP app ConfigMap (index.php) |
+| cloudflared-deployment.yaml | Cloudflare Tunnel Deployment |
+| cloudflared-config.yaml | Cloudflare Tunnel ConfigMap |
+| cluster-secret-store.yaml | ESO ClusterSecretStore — Vault backend |
+| external-secret-lemp.yaml | ESO ExternalSecrets — lemp and mariadb secrets |
 
 ## Stack
 
-- Kubernetes v1.37.0 — 6-node HA cluster on Proxmox
-- Cilium CNI
-- HashiCorp Vault HA — secrets management
+- Kubernetes v1.37.2 — 6-node HA cluster on Proxmox
+- Cilium CNI 1.17.3 with Hubble UI
+- HashiCorp Vault HA — 3-node Raft secrets management
 - External Secrets Operator
 - kube-prometheus-stack — Prometheus, Grafana, Alertmanager
 - ArgoCD v3.5.4 — GitOps continuous delivery
