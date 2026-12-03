@@ -24,6 +24,12 @@ controller:
           name: jenkins-admin-secret
           key: jenkins-admin-password
 
+  probes:
+    startupProbe:
+      failureThreshold: 30
+      periodSeconds: 10
+      timeoutSeconds: 5
+
 persistence:
   enabled: true
   storageClass: nfs-client
