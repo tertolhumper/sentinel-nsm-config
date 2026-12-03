@@ -291,18 +291,18 @@ data:
     \       </div>\n\n        <div class=\"flow-detail\" id=\"flowDetail\">\n          <div
     class=\"flow-detail-step\" id=\"fdStep\">STEP 1 OF 5</div>\n          <div class=\"flow-detail-name\"
     id=\"fdName\">Network Capture</div>\n          <div class=\"flow-detail-desc\"
-    id=\"fdDesc\">A silent copy of all network traffic is mirrored to Sentinel through
-    your switch SPAN port. Your network is never disrupted. If the appliance goes
-    offline, traffic continues normally.</div>\n          <div class=\"flow-detail-tag\"
-    id=\"fdTag\">eth0 passive tap</div>\n        </div>\n\n        <div class=\"flow-dots\"
-    id=\"flowDots\">\n          <div class=\"flow-dot active\" onclick=\"flowGoTo(0)\"></div>\n
-    \         <div class=\"flow-dot\" onclick=\"flowGoTo(1)\"></div>\n          <div
-    class=\"flow-dot\" onclick=\"flowGoTo(2)\"></div>\n          <div class=\"flow-dot\"
-    onclick=\"flowGoTo(3)\"></div>\n          <div class=\"flow-dot\" onclick=\"flowGoTo(4)\"></div>\n
-    \       </div>\n      </div>\n    </div>\n  </div>\n\n\n\n  <div class=\"section\"
-    id=\"hardware\">\n    <div class=\"section-header\">\n      <h2>Purpose-built
-    hardware.</h2>\n      <p>2U rackmount. On-premises. No cloud dependency.</p>\n
-    \   </div>\n    <div class=\"hw-chassis\">\n      <img src=\"https://www.supermicro.com/files_SYS/images/SYS/SYS-521E-WR_spec.png\"
+    id=\"fdDesc\">All network traffic is mirrored to Sentinel NSM through your switch
+    SPAN port. Your network stays online even if the appliance goes down.</div>\n
+    \         <div class=\"flow-detail-tag\" id=\"fdTag\">eth0 passive tap</div>\n
+    \       </div>\n\n        <div class=\"flow-dots\" id=\"flowDots\">\n          <div
+    class=\"flow-dot active\" onclick=\"flowGoTo(0)\"></div>\n          <div class=\"flow-dot\"
+    onclick=\"flowGoTo(1)\"></div>\n          <div class=\"flow-dot\" onclick=\"flowGoTo(2)\"></div>\n
+    \         <div class=\"flow-dot\" onclick=\"flowGoTo(3)\"></div>\n          <div
+    class=\"flow-dot\" onclick=\"flowGoTo(4)\"></div>\n        </div>\n      </div>\n
+    \   </div>\n  </div>\n\n\n\n  <div class=\"section\" id=\"hardware\">\n    <div
+    class=\"section-header\">\n      <h2>Purpose-built hardware.</h2>\n      <p>2U
+    rackmount. On-premises. No cloud dependency.</p>\n    </div>\n    <div class=\"hw-chassis\">\n
+    \     <img src=\"https://www.supermicro.com/files_SYS/images/SYS/SYS-521E-WR_spec.png\"
     alt=\"Supermicro 2U Rackmount Server\" onerror=\"this.parentElement.style.display='none'\">\n
     \   </div>\n    <div class=\"hw-grid\">\n      <div class=\"hw-item\"><div class=\"hw-label\">CPU</div><div
     class=\"hw-value\">Server-grade</div><div class=\"hw-sub\">Multi-core processor</div></div>\n
@@ -448,41 +448,42 @@ data:
     Payment</button>\n              <div class=\"pay-msg\" id=\"pay-msg\"></div>\n
     \           </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n
     \ </div>\n</div>\n\n<script>\n// Flow diagram animation\n(function(){\n  const
-    steps = [\n    {name:'Network Capture',     desc:'A silent copy of all network
-    traffic is mirrored to Sentinel through your switch SPAN port. Your network is
-    never disrupted. If the appliance goes offline, traffic continues normally.',tag:'eth0
-    passive tap'},\n    {name:'Detection Engines',   desc:'Zeek reads every connection
-    and extracts metadata. Suricata matches traffic against 111K+ threat signatures.
-    POS payment traffic is whitelisted and never interrupted.',tag:'Zeek + Suricata'},\n
-    \   {name:'Event Aggregation',   desc:'Wazuh collects and normalizes all events
-    into one pipeline. Host logs, network alerts, and compliance checks are processed
-    together.',tag:'Wazuh SIEM'},\n    {name:'AI Correlation',      desc:'A local
-    AI model scores risk across all event streams. It detects coordinated attack patterns
-    that individual rules miss. Everything runs on-site with no cloud connection.',tag:'Local
-    AI, no cloud'},\n    {name:'Policy Decision',     desc:'The policy engine responds:
-    observe, alert, contain, or block. The AI scores the risk. You approve enforcement.
-    Nothing is enforced without your confirmation.',tag:'Admin approval required'},\n
-    \ ];\n  let current = 0;\n  let timer = null;\n  let running = false;\n\n  function
-    updateDetail(i){\n    const s = steps[i];\n    document.getElementById('fdStep').textContent
-    \ = 'STEP '+(i+1)+' OF '+steps.length;\n    document.getElementById('fdName').textContent
-    \ = s.name;\n    document.getElementById('fdDesc').textContent  = s.desc;\n    document.getElementById('fdTag').textContent
+    steps = [\n    {name:'Network Capture',     desc:'All network traffic is mirrored
+    to Sentinel NSM through your switch SPAN port. Your network stays online even
+    if the appliance goes down.',tag:'eth0 passive tap'},\n    {name:'Detection Engines',
+    \  desc:'Zeek reads every connection and extracts metadata. Suricata matches traffic
+    against 111K+ threat signatures. POS payment traffic is whitelisted and never
+    interrupted.',tag:'Zeek + Suricata'},\n    {name:'Event Aggregation',   desc:'Wazuh
+    collects and normalizes all events into one pipeline. Host logs, network alerts,
+    and compliance checks are processed together.',tag:'Wazuh SIEM'},\n    {name:'AI
+    Correlation',      desc:'A local AI model scores risk across all event streams.
+    It detects coordinated attack patterns that individual rules miss. Everything
+    runs on-site with no cloud connection.',tag:'Local AI, no cloud'},\n    {name:'Policy
+    Decision',     desc:'The policy engine responds: observe, alert, contain, or block.
+    The AI scores the risk. You approve enforcement. Nothing is enforced without your
+    confirmation.',tag:'Admin approval required'},\n  ];\n  let current = 0;\n  let
+    timer = null;\n  let running = false;\n\n  function updateDetail(i){\n    const
+    s = steps[i];\n    document.getElementById('fdStep').textContent  = 'STEP '+(i+1)+'
+    OF '+steps.length;\n    document.getElementById('fdName').textContent  = s.name;\n
+    \   document.getElementById('fdDesc').textContent  = s.desc;\n    document.getElementById('fdTag').textContent
     \  = s.tag;\n    document.querySelectorAll('.flow-dot').forEach((d,j)=>d.classList.toggle('active',j===i));\n
     \ }\n\n  function lightNode(i){\n    document.querySelectorAll('.flow-node').forEach((n,j)=>n.classList.toggle('lit',j<=i));\n
     \ }\n\n  function travelConnector(i, cb){\n    const conns = document.querySelectorAll('.flow-connector');\n
-    \   if(i >= conns.length){cb && cb(); return;}\n    const line = conns[i].querySelector('.flow-line');\n
-    \   line.classList.add('traveling');\n    conns[i].classList.add('done');\n    setTimeout(()=>{
-    line.classList.remove('traveling'); cb && cb(); }, 650);\n  }\n\n  function runStep(i){\n
-    \   current = i;\n    lightNode(i);\n    updateDetail(i);\n  }\n\n  function advance(){\n
-    \   const next = (current+1) % steps.length;\n    if(next === 0){\n      // reset
-    all connectors and nodes\n      document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('lit'));\n
+    \   if(i >= conns.length){cb && cb(); return;}\n    conns[i].classList.add('done');\n
+    \   const line = conns[i].querySelector('.flow-line');\n    if(line){\n      line.classList.add('traveling');\n
+    \     setTimeout(()=>{ line.classList.remove('traveling'); cb && cb(); }, 650);\n
+    \   } else {\n      setTimeout(()=>{ cb && cb(); }, 300);\n    }\n  }\n\n  function
+    runStep(i){\n    current = i;\n    lightNode(i);\n    updateDetail(i);\n  }\n\n
+    \ function advance(){\n    const next = (current+1) % steps.length;\n    if(next
+    === 0){\n      // reset all connectors and nodes\n      document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('lit'));\n
     \     document.querySelectorAll('.flow-connector').forEach(c=>c.classList.remove('done'));\n
     \     setTimeout(()=>{ runStep(0); }, 400);\n    } else {\n      travelConnector(current,
     ()=>{ runStep(next); });\n    }\n  }\n\n  window.flowGoTo = function(i){\n    clearInterval(timer);\n
     \   document.querySelectorAll('.flow-node').forEach((n,j)=>n.classList.toggle('lit',j<=i));\n
     \   document.querySelectorAll('.flow-connector').forEach((c,j)=>c.classList.toggle('done',j<i));\n
-    \   current = i;\n    updateDetail(i);\n    timer = setInterval(advance, 2200);\n
+    \   current = i;\n    updateDetail(i);\n    timer = setInterval(advance, 3000);\n
     \ };\n\n  function startFlow(){\n    if(running) return;\n    running = true;\n
-    \   runStep(0);\n    timer = setInterval(advance, 2200);\n  }\n\n  // Start when
+    \   runStep(0);\n    timer = setInterval(advance, 3000);\n  }\n\n  // Start when
     section scrolls into view\n  const observer = new IntersectionObserver(entries=>{\n
     \   if(entries[0].isIntersecting) startFlow();\n  },{threshold:0.3});\n  const
     target = document.getElementById('flowDiagram');\n    if(target){observer.observe(target);\n
