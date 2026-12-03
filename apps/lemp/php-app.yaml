@@ -66,18 +66,18 @@ data:
     \               'payment.pending',\n                json_encode(['mock' => true,
     'amount' => $amount, 'description' => $description]),\n                hash('sha256',
     $_SERVER['REMOTE_ADDR'] ?? ''),\n            ]);\n            // Process webhook
-    inline — no HTTP hairpin\n            process_webhook($pdo, $pid, $amount);\n
-    \       } catch (PDOException $e) {\n            echo json_encode(['success' =>
-    false, 'message' => 'DB error: ' . $e->getMessage()]);\n            exit;\n        }\n
-    \   }\n    echo json_encode(['success' => true, 'paymongo_id' => $pid, 'message'
-    => 'Payment processed']);\n    exit;\n}\n\n// TRANSACTIONS API \nif (($_GET['api']
-    ?? '') === 'transactions') {\n    header('Content-Type: application/json');\n
-    \   if (!$is_auth) { http_response_code(403); echo json_encode(['error' => 'Unauthorized']);
-    exit; }\n    $rows  = [];\n    $total = 0;\n    $paid  = 0;\n    if ($pdo) {\n
-    \       try {\n            $rows  = $pdo->query(\n                'SELECT paymongo_id,
-    amount, currency, status, source_type, description, webhook_event,\n                        DATE_FORMAT(created_at,\"%Y-%m-%d
-    %H:%i:%s\") AS created_at\n                 FROM transactions ORDER BY created_at
-    DESC LIMIT 50'\n            )->fetchAll();\n            $total = (int)$pdo->query('SELECT
+    inline no HTTP hairpin\n            process_webhook($pdo, $pid, $amount);\n        }
+    catch (PDOException $e) {\n            echo json_encode(['success' => false, 'message'
+    => 'DB error: ' . $e->getMessage()]);\n            exit;\n        }\n    }\n    echo
+    json_encode(['success' => true, 'paymongo_id' => $pid, 'message' => 'Payment processed']);\n
+    \   exit;\n}\n\n// TRANSACTIONS API \nif (($_GET['api'] ?? '') === 'transactions')
+    {\n    header('Content-Type: application/json');\n    if (!$is_auth) { http_response_code(403);
+    echo json_encode(['error' => 'Unauthorized']); exit; }\n    $rows  = [];\n    $total
+    = 0;\n    $paid  = 0;\n    if ($pdo) {\n        try {\n            $rows  = $pdo->query(\n
+    \               'SELECT paymongo_id, amount, currency, status, source_type, description,
+    webhook_event,\n                        DATE_FORMAT(created_at,\"%Y-%m-%d %H:%i:%s\")
+    AS created_at\n                 FROM transactions ORDER BY created_at DESC LIMIT
+    50'\n            )->fetchAll();\n            $total = (int)$pdo->query('SELECT
     COUNT(*) FROM transactions')->fetchColumn();\n            $paid  = (int)$pdo->query(\"SELECT
     COUNT(*) FROM transactions WHERE status='paid'\")->fetchColumn();\n        } catch
     (PDOException $e) {}\n    }\n    echo json_encode(['transactions' => $rows, 'total'
@@ -106,7 +106,7 @@ data:
     \   = 'PHP ' . phpversion();\n$hostname       = gethostname();\n$app_status     =
     'ONLINE';\n?>\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<meta
     name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<meta name=\"theme-color\"
-    content=\"#FFFFFF\">\n<title>Sentinel NSM — Network Security Monitoring</title>\n<link
+    content=\"#FFFFFF\">\n<title>Sentinel NSM Network Security Monitoring</title>\n<link
     rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\"
     href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap\"
     rel=\"stylesheet\">\n<style>\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}\n:root{\n
@@ -214,13 +214,18 @@ data:
     12px}\n.pay-msg.ok{background:var(--green-light);color:var(--green)}\n.pay-msg.err{background:var(--red-light);color:var(--red)}\n.tx-status{font-size:10px;font-weight:700;letter-spacing:0.04em;padding:2px
     8px}\n.tx-status.paid{background:var(--green-light);color:var(--green)}\n.tx-status.pending{background:var(--amber-light);color:var(--amber)}\n.tx-status.failed{background:var(--red-light);color:var(--red)}\n.webhook-note{background:var(--grey-50);border:1px
     solid var(--grey-100);padding:12px;font-size:11px;color:var(--grey-600);line-height:1.7;border-left:3px
-    solid var(--navy)}\n.webhook-note strong{color:var(--navy)}\n\n/* PIPELINE */\n.pipeline{display:flex;flex-direction:column;gap:1px;background:rgba(255,255,255,0.06)}\n.pipe-step{display:flex;gap:0;align-items:stretch;background:#1a2535;opacity:0;transform:translateY(12px);transition:opacity
-    0.4s ease,transform 0.4s ease}\n.pipe-step.visible{opacity:1;transform:translateY(0)}\n.pipe-step.active{background:#1f2d42;border-left:3px
-    solid #4a9eda}\n.pipe-step:not(.active){border-left:3px solid transparent}\n.pipe-num{width:48px;min-width:48px;background:#1B3A5C;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif}\n.pipe-step.active
-    .pipe-num{background:#2c5282}\n.pipe-body{padding:16px 20px;flex:1;display:flex;align-items:center;gap:24px;border-left:1px
-    solid rgba(255,255,255,0.06)}\n.pipe-name{font-size:13px;font-weight:700;color:#e2e8f0;white-space:nowrap;width:160px;min-width:160px}\n.pipe-desc{font-size:12px;color:rgba(255,255,255,0.45);line-height:1.5;flex:1}\n.pipe-tag{font-size:10px;font-weight:600;color:#90cdf4;background:rgba(74,158,218,0.12);display:inline-block;padding:3px
-    10px;letter-spacing:0.04em;border:1px solid rgba(74,158,218,0.2);white-space:nowrap}\n\n/*
-    HARDWARE GRID */\n.hw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px
+    solid var(--navy)}\n.webhook-note strong{color:var(--navy)}\n\n/* ANIMATED FLOW
+    */\n.flow-wrap{width:100%;overflow:hidden}\n.flow-diagram{display:flex;align-items:stretch;gap:0;position:relative;min-height:160px}\n.flow-node{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;z-index:1}\n.flow-icon{width:56px;height:56px;border-radius:50%;background:#1B3A5C;border:2px
+    solid rgba(74,158,218,0.2);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px;position:relative;transition:all
+    0.3s ease;flex-shrink:0}\n.flow-node.lit .flow-icon{background:#2c5282;border-color:#4a9eda;box-shadow:0
+    0 20px rgba(74,158,218,0.4)}\n.flow-node.lit .flow-icon::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px
+    solid rgba(74,158,218,0.3);animation:ripple 1s ease-out}\n@keyframes ripple{0%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}\n.flow-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);text-align:center;letter-spacing:0.04em;transition:color
+    0.3s;line-height:1.4;padding:0 4px}\n.flow-node.lit .flow-label{color:#e2e8f0}\n.flow-connector{flex-shrink:0;width:40px;display:flex;align-items:center;justify-content:center;position:relative;margin-top:28px}\n.flow-line{width:100%;height:2px;background:rgba(255,255,255,0.08);position:relative;overflow:hidden}\n.flow-line::after{content:'';position:absolute;left:-100%;top:0;width:100%;height:100%;background:linear-gradient(90deg,transparent,#4a9eda,transparent);transition:none}\n.flow-line.traveling::after{animation:travel
+    0.6s ease forwards}\n@keyframes travel{0%{left:-100%}100%{left:100%}}\n.flow-arrow{color:rgba(255,255,255,0.2);font-size:14px;margin-left:2px;transition:color
+    0.3s}\n.flow-line.traveling~.flow-arrow,.flow-connector.done .flow-arrow{color:#4a9eda}\n\n.flow-detail{margin-top:32px;min-height:80px;background:#1a2535;border:1px
+    solid rgba(74,158,218,0.15);padding:20px 24px;transition:all 0.3s}\n.flow-detail-step{font-size:10px;font-weight:600;color:#4a9eda;letter-spacing:0.1em;margin-bottom:6px}\n.flow-detail-name{font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:8px}\n.flow-detail-desc{font-size:13px;color:rgba(255,255,255,0.55);line-height:1.6}\n.flow-detail-tag{display:inline-block;margin-top:10px;font-size:10px;font-weight:600;color:#90cdf4;background:rgba(74,158,218,0.12);padding:3px
+    10px;border:1px solid rgba(74,158,218,0.2);letter-spacing:0.04em}\n\n.flow-dots{display:flex;gap:8px;justify-content:center;margin-top:20px}\n.flow-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.15);cursor:pointer;transition:background
+    0.3s}\n.flow-dot.active{background:#4a9eda}\n\n/* HARDWARE GRID */\n.hw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px
     solid var(--grey-200)}\n.hw-item{padding:20px 22px;border-right:1px solid var(--grey-200);border-bottom:1px
     solid var(--grey-200)}\n.hw-item:nth-child(3n){border-right:none}\n.hw-item:nth-last-child(-n+3){border-bottom:none}\n.hw-label{font-size:10px;font-weight:600;color:rgba(255,255,255,0.5);letter-spacing:0.08em;margin-bottom:6px}\n.hw-value{font-size:16px;font-weight:700;color:var(--white);margin-bottom:2px}\n.hw-sub{font-size:12px;color:rgba(255,255,255,0.5)}\n\n/*
     RESPONSIVE */\n@media(max-width:900px){\n  .hero{grid-template-columns:1fr;padding:100px
@@ -246,87 +251,85 @@ data:
     \     <div class=\"hero-eyebrow\">Purpose-built for Philippine SMEs</div>\n      <h1>Network
     visibility that stops threats before they reach your POS.</h1>\n      <p class=\"hero-desc\">Sentinel
     NSM is a 2U appliance combining Zeek, Suricata, and Wazuh with an on-premises
-    AI correlation layer — enterprise-grade detection at a price Philippine businesses
+    AI correlation layer enterprise-grade detection at a price Philippine businesses
     can deploy.</p>\n      <div class=\"hero-actions\">\n        <button class=\"btn-primary\"
     onclick=\"document.getElementById('about').scrollIntoView({behavior:'smooth'})\">See
     how it works</button>\n        <button class=\"btn-outline\" onclick=\"document.getElementById('notify').scrollIntoView({behavior:'smooth'})\">Get
     notified</button>\n      </div>\n    </div>\n    <div class=\"hero-visual\">\n
     \     <div class=\"hero-visual-label\">Live system telemetry</div>\n      <div
-    class=\"appliance-diagram\">\n<span class=\"hi\">sentinel-nsm-01</span> — eth0
-    passive / eth1 mgmt<br>\nuptime: <span class=\"ok\">14d 07h 22m</span><br>\n&nbsp;<br>\nzeek&nbsp;&nbsp;&nbsp;&nbsp;
+    class=\"appliance-diagram\">\n<span class=\"hi\">sentinel-nsm-01</span> eth0 passive
+    / eth1 mgmt<br>\nuptime: <span class=\"ok\">14d 07h 22m</span><br>\n&nbsp;<br>\nzeek&nbsp;&nbsp;&nbsp;&nbsp;
     <span class=\"ok\">RUNNING</span>&nbsp; flows/s: 1,847<br>\nsuricata <span class=\"ok\">RUNNING</span>&nbsp;
     alerts/h: 23<br>\nwazuh&nbsp;&nbsp;&nbsp; <span class=\"ok\">RUNNING</span>&nbsp;
     events/m: 412<br>\nai-corr&nbsp; <span class=\"ok\">RUNNING</span>&nbsp; risk:
-    LOW<br>\n&nbsp;<br>\nlast alert: <span class=\"warn\">MEDIUM</span> — DNS anomaly<br>\nsignature
+    LOW<br>\n&nbsp;<br>\nlast alert: <span class=\"warn\">MEDIUM</span> DNS anomaly<br>\nsignature
     db: 111,284 rules\n      </div>\n      <div style=\"margin-top:16px\">\n        <div
     class=\"spec-row\"><span class=\"spec-key\">Capture interface</span><span class=\"spec-val\">eth0
-    — SPAN passive</span></div>\n        <div class=\"spec-row\"><span class=\"spec-key\">Network
+    SPAN passive</span></div>\n        <div class=\"spec-row\"><span class=\"spec-key\">Network
     impact</span><span class=\"spec-val\">0 ms on failure</span></div>\n        <div
     class=\"spec-row\"><span class=\"spec-key\">Processing</span><span class=\"spec-val\">100%
     on-premises</span></div>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"section-alt\">\n
     \   <div class=\"section\" id=\"about\">\n      <div class=\"section-header\">\n
     \       <h2>How it works.</h2>\n        <p>Your network traffic passes through
-    five stages — from passive capture to actionable response. Everything runs on-site,
-    nothing leaves the building.</p>\n      </div>\n\n      <!-- ANIMATED PIPELINE
-    -->\n      <div class=\"pipeline\" id=\"pipeline\">\n        <div class=\"pipe-step\"
-    data-step=\"0\">\n          <div class=\"pipe-num\">1</div>\n          <div class=\"pipe-body\">\n
-    \           <div class=\"pipe-name\">Network Capture</div>\n            <div class=\"pipe-desc\">A
-    silent copy of all traffic mirrors to Sentinel via your switch SPAN port. Your
-    network is never touched — if the appliance fails, traffic flows on.</div>\n            <div
-    class=\"pipe-tag\">eth0 — passive tap</div>\n          </div>\n        </div>\n
-    \       <div class=\"pipe-step\" data-step=\"1\">\n          <div class=\"pipe-num\">2</div>\n
-    \         <div class=\"pipe-body\">\n            <div class=\"pipe-name\">Detection
-    Engines</div>\n            <div class=\"pipe-desc\">Zeek extracts metadata from
-    every connection. Suricata checks against 111K+ threat signatures. POS payment
-    traffic is whitelisted — never interrupted.</div>\n            <div class=\"pipe-tag\">Zeek
-    + Suricata</div>\n          </div>\n        </div>\n        <div class=\"pipe-step\"
-    data-step=\"2\">\n          <div class=\"pipe-num\">3</div>\n          <div class=\"pipe-body\">\n
-    \           <div class=\"pipe-name\">Event Aggregation</div>\n            <div
-    class=\"pipe-desc\">Wazuh collects and normalizes all events into a single pipeline
-    — host logs, network alerts, and compliance checks in one place.</div>\n            <div
-    class=\"pipe-tag\">Wazuh SIEM</div>\n          </div>\n        </div>\n        <div
-    class=\"pipe-step\" data-step=\"3\">\n          <div class=\"pipe-num\">4</div>\n
-    \         <div class=\"pipe-body\">\n            <div class=\"pipe-name\">AI Correlation</div>\n
-    \           <div class=\"pipe-desc\">A local LLM scores risk across all event
-    streams. It catches coordinated attacks that slip past individual rules — running
-    entirely on-premises.</div>\n            <div class=\"pipe-tag\">Local LLM — no
-    cloud</div>\n          </div>\n        </div>\n        <div class=\"pipe-step\"
-    data-step=\"4\">\n          <div class=\"pipe-num\">5</div>\n          <div class=\"pipe-body\">\n
-    \           <div class=\"pipe-name\">Policy Decision</div>\n            <div class=\"pipe-desc\">The
-    policy engine responds: observe, alert, contain, or block. AI scores the risk.
-    You approve enforcement. Nothing is automatic without your say.</div>\n            <div
-    class=\"pipe-tag\">Admin-gated response</div>\n          </div>\n        </div>\n
-    \     </div>\n    </div>\n  </div>\n\n\n\n  <div class=\"section\" id=\"hardware\">\n
-    \   <div class=\"section-header\">\n      <h2>Purpose-built hardware.</h2>\n      <p>2U
-    rackmount. On-premises. No cloud dependency.</p>\n    </div>\n    <div class=\"hw-chassis\">\n
-    \     <img src=\"https://www.supermicro.com/files_SYS/images/SYS/SYS-521E-WR_spec.png\"
+    five stages from passive capture to actionable response. Everything runs on-site,
+    nothing leaves the building.</p>\n      </div>\n\n      <!-- ANIMATED FLOW DIAGRAM
+    -->\n      <div class=\"flow-wrap\">\n        <div class=\"flow-diagram\" id=\"flowDiagram\">\n
+    \         <div class=\"flow-node\" data-idx=\"0\">\n            <div class=\"flow-icon\">\U0001F4E1</div>\n
+    \           <div class=\"flow-label\">Network<br>Capture</div>\n          </div>\n
+    \         <div class=\"flow-connector\" data-conn=\"0\"><div class=\"flow-arrow\">▶</div></div>\n
+    \         <div class=\"flow-node\" data-idx=\"1\">\n            <div class=\"flow-icon\">\U0001F50D</div>\n
+    \           <div class=\"flow-label\">Detection<br>Engines</div>\n          </div>\n
+    \         <div class=\"flow-connector\" data-conn=\"1\"><div class=\"flow-arrow\">▶</div></div>\n
+    \         <div class=\"flow-node\" data-idx=\"2\">\n            <div class=\"flow-icon\">\U0001F4CA</div>\n
+    \           <div class=\"flow-label\">Event<br>Aggregation</div>\n          </div>\n
+    \         <div class=\"flow-connector\" data-conn=\"2\"><div class=\"flow-arrow\">▶</div></div>\n
+    \         <div class=\"flow-node\" data-idx=\"3\">\n            <div class=\"flow-icon\">\U0001F916</div>\n
+    \           <div class=\"flow-label\">AI<br>Correlation</div>\n          </div>\n
+    \         <div class=\"flow-connector\" data-conn=\"3\"><div class=\"flow-arrow\">▶</div></div>\n
+    \         <div class=\"flow-node\" data-idx=\"4\">\n            <div class=\"flow-icon\">\U0001F6E1️</div>\n
+    \           <div class=\"flow-label\">Policy<br>Decision</div>\n          </div>\n
+    \       </div>\n\n        <div class=\"flow-detail\" id=\"flowDetail\">\n          <div
+    class=\"flow-detail-step\" id=\"fdStep\">STEP 1 OF 5</div>\n          <div class=\"flow-detail-name\"
+    id=\"fdName\">Network Capture</div>\n          <div class=\"flow-detail-desc\"
+    id=\"fdDesc\">A silent copy of all network traffic is mirrored to Sentinel through
+    your switch SPAN port. Your network is never disrupted. If the appliance goes
+    offline, traffic continues normally.</div>\n          <div class=\"flow-detail-tag\"
+    id=\"fdTag\">eth0 passive tap</div>\n        </div>\n\n        <div class=\"flow-dots\"
+    id=\"flowDots\">\n          <div class=\"flow-dot active\" onclick=\"flowGoTo(0)\"></div>\n
+    \         <div class=\"flow-dot\" onclick=\"flowGoTo(1)\"></div>\n          <div
+    class=\"flow-dot\" onclick=\"flowGoTo(2)\"></div>\n          <div class=\"flow-dot\"
+    onclick=\"flowGoTo(3)\"></div>\n          <div class=\"flow-dot\" onclick=\"flowGoTo(4)\"></div>\n
+    \       </div>\n      </div>\n    </div>\n  </div>\n\n\n\n  <div class=\"section\"
+    id=\"hardware\">\n    <div class=\"section-header\">\n      <h2>Purpose-built
+    hardware.</h2>\n      <p>2U rackmount. On-premises. No cloud dependency.</p>\n
+    \   </div>\n    <div class=\"hw-chassis\">\n      <img src=\"https://www.supermicro.com/files_SYS/images/SYS/SYS-521E-WR_spec.png\"
     alt=\"Supermicro 2U Rackmount Server\" onerror=\"this.parentElement.style.display='none'\">\n
     \   </div>\n    <div class=\"hw-grid\">\n      <div class=\"hw-item\"><div class=\"hw-label\">CPU</div><div
-    class=\"hw-value\">Server-grade</div><div class=\"hw-sub\">High core count</div></div>\n
+    class=\"hw-value\">Server-grade</div><div class=\"hw-sub\">Multi-core processor</div></div>\n
     \     <div class=\"hw-item\"><div class=\"hw-label\">RAM</div><div class=\"hw-value\">64
-    GB DDR4 ECC</div><div class=\"hw-sub\">Error-correcting</div></div>\n      <div
+    GB DDR4 ECC</div><div class=\"hw-sub\">Error-correcting memory</div></div>\n      <div
     class=\"hw-item\"><div class=\"hw-label\">Storage</div><div class=\"hw-value\">1
-    TB NVMe SSD</div><div class=\"hw-sub\">High write throughput</div></div>\n      <div
-    class=\"hw-item\"><div class=\"hw-label\">Network</div><div class=\"hw-value\">Dual
-    10GbE</div><div class=\"hw-sub\">eth0 passive · eth1 mgmt</div></div>\n      <div
-    class=\"hw-item\"><div class=\"hw-label\">Power</div><div class=\"hw-value\">Dual
-    PSU</div><div class=\"hw-sub\">Hot-swappable redundant</div></div>\n      <div
-    class=\"hw-item\"><div class=\"hw-label\">Form factor</div><div class=\"hw-value\">2U
-    Rackmount</div><div class=\"hw-sub\">24/7 sustained operation</div></div>\n    </div>\n
-    \ </div>\n\n  <div class=\"notify-band\" id=\"notify\">\n    <div class=\"notify-band-inner\">\n
-    \     <h2>Get notified at launch.</h2>\n      <p>Sentinel NSM is in active development.
-    Leave your email and we will reach out when deployment is available.</p>\n      <div
-    class=\"notify-form\">\n        <input class=\"notify-input\" type=\"email\" id=\"notify-email\"
-    placeholder=\"your@company.com\" autocomplete=\"email\">\n        <button class=\"notify-btn\"
-    onclick=\"doRegister()\">Notify me</button>\n      </div>\n      <div class=\"notify-msg\"
-    id=\"notify-msg\"></div>\n    </div>\n  </div>\n\n  <footer>\n    <div class=\"footer-brand\">SENTINEL
-    NSM</div>\n    <p>Copyright &copy; 2026 Sentinel NSM. All rights reserved.</p>\n
-    \ </footer>\n</div>\n\n<!-- LOGIN -->\n<div id=\"login\" class=\"view\">\n  <div
-    class=\"login-wrap\">\n    <div class=\"login-header\">\n      <div class=\"login-header-logo\">\n
-    \       <div class=\"login-header-mark\">\n          <svg viewBox=\"0 0 24 24\"><path
-    d=\"M12 2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z\"/></svg>\n
+    TB NVMe</div><div class=\"hw-sub\">Fast log storage</div></div>\n      <div class=\"hw-item\"><div
+    class=\"hw-label\">Network</div><div class=\"hw-value\">Dual 10GbE</div><div class=\"hw-sub\">Capture
+    port and management port</div></div>\n      <div class=\"hw-item\"><div class=\"hw-label\">Power</div><div
+    class=\"hw-value\">Dual PSU</div><div class=\"hw-sub\">Redundant, hot-swappable</div></div>\n
+    \     <div class=\"hw-item\"><div class=\"hw-label\">Form factor</div><div class=\"hw-value\">2U
+    Rackmount</div><div class=\"hw-sub\">Fits standard server racks</div></div>\n
+    \   </div>\n  </div>\n\n  <div class=\"notify-band\" id=\"notify\">\n    <div
+    class=\"notify-band-inner\">\n      <h2>Get notified at launch.</h2>\n      <p>Sentinel
+    NSM is in active development. Leave your email and we will reach out when deployment
+    is available.</p>\n      <div class=\"notify-form\">\n        <input class=\"notify-input\"
+    type=\"email\" id=\"notify-email\" placeholder=\"your@company.com\" autocomplete=\"email\">\n
+    \       <button class=\"notify-btn\" onclick=\"doRegister()\">Notify me</button>\n
+    \     </div>\n      <div class=\"notify-msg\" id=\"notify-msg\"></div>\n    </div>\n
+    \ </div>\n\n  <footer>\n    <div class=\"footer-brand\">SENTINEL NSM</div>\n    <p>Copyright
+    &copy; 2026 Sentinel NSM. All rights reserved.</p>\n  </footer>\n</div>\n\n<!--
+    LOGIN -->\n<div id=\"login\" class=\"view\">\n  <div class=\"login-wrap\">\n    <div
+    class=\"login-header\">\n      <div class=\"login-header-logo\">\n        <div
+    class=\"login-header-mark\">\n          <svg viewBox=\"0 0 24 24\"><path d=\"M12
+    2L3 7v5c0 5.25 3.75 10.15 9 11.35C17.25 22.15 21 17.25 21 12V7L12 2z\"/></svg>\n
     \       </div>\n        <div class=\"nav-brand\">SENTINEL NSM<span>Admin Console</span></div>\n
-    \     </div>\n      <h1>Admin Access</h1>\n      <p>Restricted — authorized personnel
+    \     </div>\n      <h1>Admin Access</h1>\n      <p>Restricted authorized personnel
     only</p>\n    </div>\n    <div class=\"login-panel\">\n      <form method=\"POST\"
     action=\"/\">\n        <div class=\"form-group\">\n          <label class=\"form-label\"
     for=\"username\">Username</label>\n          <input class=\"form-input\" type=\"text\"
@@ -401,18 +404,18 @@ data:
     Events</div><div class=\"panel-meta\">Simulated</div></div>\n              <div
     class=\"alert-list\">\n                <div class=\"alert-row med\"><div class=\"alert-msg\">Unusual
     outbound DNS query pattern on POS-03</div><div class=\"alert-meta\">2026-09-03
-    07:41:22 — Zeek · MEDIUM</div></div>\n                <div class=\"alert-row low\"><div
+    07:41:22 Zeek · MEDIUM</div></div>\n                <div class=\"alert-row low\"><div
     class=\"alert-msg\">New device fingerprint on management VLAN</div><div class=\"alert-meta\">2026-09-03
-    06:18:04 — Suricata · LOW</div></div>\n                <div class=\"alert-row
-    low\"><div class=\"alert-msg\">SSL certificate change on payment gateway endpoint</div><div
-    class=\"alert-meta\">2026-09-03 05:02:55 — Zeek · LOW</div></div>\n              </div>\n
+    06:18:04 Suricata · LOW</div></div>\n                <div class=\"alert-row low\"><div
+    class=\"alert-msg\">SSL certificate change on payment gateway endpoint</div><div
+    class=\"alert-meta\">2026-09-03 05:02:55 Zeek · LOW</div></div>\n              </div>\n
     \           </div>\n          </div>\n        </div>\n        <div class=\"dash-panel\">\n
     \         <div class=\"panel-header\"><div class=\"panel-title\">Launch Registrations</div><div
     class=\"panel-meta\" id=\"reg-count\">—</div></div>\n          <div id=\"reg-body\"><div
     class=\"reg-empty\">No registrations yet.</div></div>\n        </div>\n      </div>\n\n
     \     <!-- PAYMENT PANEL -->\n      <div id=\"payment-panel\" style=\"display:none\">\n
     \       <div class=\"dash-page-title\">Payment Gateway</div>\n        <div class=\"dash-page-sub\"
-    style=\"color:#D97706\">Mock PayMongo — Sandbox Mode</div>\n        <div class=\"dash-grid\">\n
+    style=\"color:#D97706\">Mock PayMongo Sandbox Mode</div>\n        <div class=\"dash-grid\">\n
     \         <div class=\"dash-panel\">\n            <div class=\"panel-header\"><div
     class=\"panel-title\">Transaction Log</div><div class=\"panel-meta\" id=\"tx-meta\">—</div></div>\n
     \           <div class=\"tx-kpi\">\n              <div class=\"tx-kpi-card\"><div
@@ -444,18 +447,47 @@ data:
     \             <button class=\"btn-pay\" id=\"btn-pay\" onclick=\"doPayment()\">Process
     Payment</button>\n              <div class=\"pay-msg\" id=\"pay-msg\"></div>\n
     \           </div>\n          </div>\n        </div>\n      </div>\n\n    </div>\n
-    \ </div>\n</div>\n\n<script>\n// Pipeline scroll animation\n(function(){\n  let
-    current = -1;\n  function animatePipeline(){\n    const steps = document.querySelectorAll('.pipe-step');\n
-    \   if(!steps.length) return;\n    const winH = window.innerHeight;\n    steps.forEach((step,
-    i) => {\n      const rect = step.getBoundingClientRect();\n      if(rect.top <
-    winH * 0.82){\n        setTimeout(()=>{\n          step.classList.add('visible');\n
-    \       }, i * 120);\n      }\n    });\n    // Highlight active step as user scrolls\n
-    \   steps.forEach((step, i) => {\n      const rect = step.getBoundingClientRect();\n
-    \     if(rect.top < winH * 0.5 && rect.bottom > winH * 0.3){\n        if(current
-    !== i){\n          steps.forEach(s => s.classList.remove('active'));\n          step.classList.add('active');\n
-    \         current = i;\n        }\n      }\n    });\n  }\n  window.addEventListener('scroll',
-    animatePipeline, {passive:true});\n  window.addEventListener('load', animatePipeline);\n
-    \ setTimeout(animatePipeline, 300);\n})();\n\nfunction showView(id){\n  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));\n
+    \ </div>\n</div>\n\n<script>\n// Flow diagram animation\n(function(){\n  const
+    steps = [\n    {name:'Network Capture',     desc:'A silent copy of all network
+    traffic is mirrored to Sentinel through your switch SPAN port. Your network is
+    never disrupted. If the appliance goes offline, traffic continues normally.',tag:'eth0
+    passive tap'},\n    {name:'Detection Engines',   desc:'Zeek reads every connection
+    and extracts metadata. Suricata matches traffic against 111K+ threat signatures.
+    POS payment traffic is whitelisted and never interrupted.',tag:'Zeek + Suricata'},\n
+    \   {name:'Event Aggregation',   desc:'Wazuh collects and normalizes all events
+    into one pipeline. Host logs, network alerts, and compliance checks are processed
+    together.',tag:'Wazuh SIEM'},\n    {name:'AI Correlation',      desc:'A local
+    AI model scores risk across all event streams. It detects coordinated attack patterns
+    that individual rules miss. Everything runs on-site with no cloud connection.',tag:'Local
+    AI, no cloud'},\n    {name:'Policy Decision',     desc:'The policy engine responds:
+    observe, alert, contain, or block. The AI scores the risk. You approve enforcement.
+    Nothing is enforced without your confirmation.',tag:'Admin approval required'},\n
+    \ ];\n  let current = 0;\n  let timer = null;\n  let running = false;\n\n  function
+    updateDetail(i){\n    const s = steps[i];\n    document.getElementById('fdStep').textContent
+    \ = 'STEP '+(i+1)+' OF '+steps.length;\n    document.getElementById('fdName').textContent
+    \ = s.name;\n    document.getElementById('fdDesc').textContent  = s.desc;\n    document.getElementById('fdTag').textContent
+    \  = s.tag;\n    document.querySelectorAll('.flow-dot').forEach((d,j)=>d.classList.toggle('active',j===i));\n
+    \ }\n\n  function lightNode(i){\n    document.querySelectorAll('.flow-node').forEach((n,j)=>n.classList.toggle('lit',j<=i));\n
+    \ }\n\n  function travelConnector(i, cb){\n    const conns = document.querySelectorAll('.flow-connector');\n
+    \   if(i >= conns.length){cb && cb(); return;}\n    const line = conns[i].querySelector('.flow-line');\n
+    \   line.classList.add('traveling');\n    conns[i].classList.add('done');\n    setTimeout(()=>{
+    line.classList.remove('traveling'); cb && cb(); }, 650);\n  }\n\n  function runStep(i){\n
+    \   current = i;\n    lightNode(i);\n    updateDetail(i);\n  }\n\n  function advance(){\n
+    \   const next = (current+1) % steps.length;\n    if(next === 0){\n      // reset
+    all connectors and nodes\n      document.querySelectorAll('.flow-node').forEach(n=>n.classList.remove('lit'));\n
+    \     document.querySelectorAll('.flow-connector').forEach(c=>c.classList.remove('done'));\n
+    \     setTimeout(()=>{ runStep(0); }, 400);\n    } else {\n      travelConnector(current,
+    ()=>{ runStep(next); });\n    }\n  }\n\n  window.flowGoTo = function(i){\n    clearInterval(timer);\n
+    \   document.querySelectorAll('.flow-node').forEach((n,j)=>n.classList.toggle('lit',j<=i));\n
+    \   document.querySelectorAll('.flow-connector').forEach((c,j)=>c.classList.toggle('done',j<i));\n
+    \   current = i;\n    updateDetail(i);\n    timer = setInterval(advance, 2200);\n
+    \ };\n\n  function startFlow(){\n    if(running) return;\n    running = true;\n
+    \   runStep(0);\n    timer = setInterval(advance, 2200);\n  }\n\n  // Start when
+    section scrolls into view\n  const observer = new IntersectionObserver(entries=>{\n
+    \   if(entries[0].isIntersecting) startFlow();\n  },{threshold:0.3});\n  const
+    target = document.getElementById('flowDiagram');\n    if(target){observer.observe(target);\n
+    \ const r=target.getBoundingClientRect();\n    if(r.top < window.innerHeight &&
+    r.bottom > 0) startFlow();\n  }\n})();\n\nfunction showView(id){\n  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));\n
     \ document.getElementById(id).classList.add('active');\n  window.scrollTo(0,0);\n}\n\nfunction
     showDashPanel(panel){\n  document.getElementById('main-panel').style.display    =
     panel==='dashboard'?'block':'none';\n  document.getElementById('payment-panel').style.display
@@ -471,7 +503,7 @@ data:
     \     body:`amount=${encodeURIComponent(amount)}&description=${encodeURIComponent(desc)}&source_type=${encodeURIComponent(source)}`});\n
     \   const data=await res.json();\n    msg.className='pay-msg '+(data.success?'ok':'err');\n
     \   msg.style.display='block';\n    msg.textContent=data.success?`Payment processed
-    — ${data.paymongo_id}`:data.message;\n    if(data.success){document.getElementById('pay-amount').value='';document.getElementById('pay-desc').value='';setTimeout(loadTransactions,500);}\n
+    ${data.paymongo_id}`:data.message;\n    if(data.success){document.getElementById('pay-amount').value='';document.getElementById('pay-desc').value='';setTimeout(loadTransactions,500);}\n
     \ }catch(e){msg.className='pay-msg err';msg.style.display='block';msg.textContent='Request
     failed.';}\n  btn.disabled=false;btn.textContent='Process Payment';\n}\n\nasync
     function loadTransactions(){\n  try{\n    const res=await fetch('/?api=transactions');\n
