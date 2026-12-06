@@ -62,3 +62,4 @@ Sentinel NSM Kubernetes GitOps configuration repository. All cluster state is ma
 - Jenkins 2.580.2 — CI pipelines with Kaniko builds
 - LEMP — nginx, PHP-FPM, MariaDB
 - Cloudflare Tunnel — external access at sentinel-nsm.com
+- Didang was here
